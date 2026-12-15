@@ -1,11 +1,11 @@
 {
   "name": "fyl",
-  "version": "1.0.1",
-  "path": "/cli/1.0.1/",
+  "version": "1.0.2",
+  "path": "/cli/1.0.2/",
   "files": {
-    "fyl-linux-x86_64": "4d6f50f1961b3632da289661b9d20d00e0a945889b0200903ebad331d48f8ef1",
-    "fyl-linux-arm64": "fcc3a97269c1ec15dabb44f674e1c5715558d46880f6e0ab9600b2fc76ec412b",
-    "fyl-macos-x86_64": "70dc169436c0a1c821f4b9a21e909854bad5bda5ad928994043885c988de011c",
-    "fyl-macos-arm64": "6cd1f8159c63b88d18f2dbc72486031a32ee8c969dcfc7db4383527b65b1d018"
+    "fyl-linux-x86_64": "22948d4aac92f48a14571e16e81bcdcc1064675849fd8c6edcdb7d2f7c57c0cc",
+    "fyl-linux-arm64": "6a02d9dbb8d2002f2ccc2f36edba933e806250c7eaf571378608de5c6d1d6e35",
+    "fyl-macos-x86_64": "845cfc8c3ce80112fadcd4b34f9f2beb994cb80dca3860fb50435b24951e0e5f",
+    "fyl-macos-arm64": "befacc1c457d8d441f9eefae5bd16174198d1c16ea71a816d7bf8105a2a3e1c4"
   }
 }

@@ -2,7 +2,7 @@
 
 Anonymous, temporary file sharing. Drop a file, choose when the link expires, share the link. No accounts.
 
-**Live:** https://fyl.at · **Release:** 1.0.1 · **Stack:** Cloudflare Workers, R2, SQLite Durable Objects
+**Live:** https://fyl.at · **Release:** 1.0.2 · **Stack:** Cloudflare Workers, R2, SQLite Durable Objects
 
 ![fyl.at upload page](docs/fyl-at.png)
 
@@ -79,7 +79,7 @@ itself as fyl.at. Under the AGPL, a modified version offered as a network servic
 
 ## Release
 
-Current release: **1.0.1** ([CHANGELOG](CHANGELOG.md)). Install and update the CLI as in
+Current release: **1.0.2** ([CHANGELOG](CHANGELOG.md)). Install and update the CLI as in
 [CLI](docs/CLI.md#install-and-update).
 
 ## Documentation
