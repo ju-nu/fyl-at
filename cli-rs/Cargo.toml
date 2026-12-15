@@ -1,6 +1,6 @@
 [package]
 name = "fyl"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 rust-version = "1.88"
 description = "fyl.at command-line client: upload a file, get a download link"
