@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 — 2026-12-15
 
-Server and repository only; the CLI is unchanged.
-
+- **CLI dependencies:** security updates for four RustSec advisories: serde_json 1.0.157 (RUSTSEC-2026-0649,
+  -0650, -0659: unchecked `RawValue`, stack overflow on deeply nested input, a non-UTF-8 error message) and
+  curve25519-dalek 5.1.0 (RUSTSEC-2026-0620, a wrong result from its AVX-512 backend). Also ureq
+  3.5.2, serde 1.0.230 (1.0.229 was yanked), sha2 0.11.3, signal-hook 0.4.6, rpassword 7.5.5 and crc32fast 1.5.6.
+  Behaviour, encryption, checksums and the zip format are unchanged; every test vector passes as before.
 - **Old tombstones:** a one-off sweep (2026-11-09, a temporary operator route and `npm run admin -- sweep`, both
   removed again) fixed the last 24 tombstones from before 2026-10-30, with 0 left over, so the Transfer constructor's
   guard for them is removed.

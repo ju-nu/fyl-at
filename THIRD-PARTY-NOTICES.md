@@ -55,10 +55,10 @@ dev-dependencies are not part of the binaries and are not listed.
 | `cmov` | 0.5.4 | Apache-2.0 OR MIT |
 | `const-oid` | 0.10.2 | Apache-2.0 OR MIT |
 | `cpufeatures` | 0.3.1 | MIT OR Apache-2.0 |
-| `crc32fast` | 1.5.4 | MIT OR Apache-2.0 |
+| `crc32fast` | 1.5.6 | MIT OR Apache-2.0 |
 | `crypto-common` | 0.2.2 | MIT OR Apache-2.0 |
 | `ctutils` | 0.4.8 | Apache-2.0 OR MIT |
-| `curve25519-dalek` | 5.0.0 | BSD-3-Clause |
+| `curve25519-dalek` | 5.1.0 | BSD-3-Clause |
 | `digest` | 0.11.3 | MIT OR Apache-2.0 |
 | `errno` | 0.3.14 | MIT OR Apache-2.0 |
 | `getrandom` | 0.2.17 | MIT OR Apache-2.0 |
@@ -79,22 +79,22 @@ dev-dependencies are not part of the binaries and are not listed.
 | `poly1305` | 0.9.1 | Apache-2.0 OR MIT |
 | `rand_core` | 0.10.1 | MIT OR Apache-2.0 |
 | `ring` | 0.17.14 | Apache-2.0 AND ISC |
-| `rpassword` | 7.5.4 | Apache-2.0 |
+| `rpassword` | 7.5.5 | Apache-2.0 |
 | `rtoolbox` | 0.0.6 | Apache-2.0 |
 | `rustls` | 0.23.46 | Apache-2.0 OR ISC OR MIT |
 | `rustls-pki-types` | 1.15.1 | MIT OR Apache-2.0 |
 | `rustls-webpki` | 0.103.16 | ISC |
-| `serde_core` | 1.0.229 | MIT OR Apache-2.0 |
-| `serde_json` | 1.0.154 | MIT OR Apache-2.0 |
-| `sha2` | 0.11.1 | MIT OR Apache-2.0 |
-| `signal-hook` | 0.4.5 | MIT OR Apache-2.0 |
+| `serde_core` | 1.0.230 | MIT OR Apache-2.0 |
+| `serde_json` | 1.0.157 | MIT OR Apache-2.0 |
+| `sha2` | 0.11.3 | MIT OR Apache-2.0 |
+| `signal-hook` | 0.4.6 | MIT OR Apache-2.0 |
 | `signal-hook-registry` | 1.4.8 | MIT OR Apache-2.0 |
 | `subtle` | 2.6.1 | BSD-3-Clause |
 | `typenum` | 1.20.1 | MIT OR Apache-2.0 |
 | `universal-hash` | 0.6.1 | MIT OR Apache-2.0 |
 | `untrusted` | 0.9.0 | ISC |
-| `ureq` | 3.5.0 | MIT OR Apache-2.0 |
-| `ureq-proto` | 0.6.5 | MIT OR Apache-2.0 |
+| `ureq` | 3.5.2 | MIT OR Apache-2.0 |
+| `ureq-proto` | 0.7.2 | MIT OR Apache-2.0 |
 | `utf8-zero` | 0.8.1 | MIT OR Apache-2.0 |
 | `webpki-roots` | 1.0.11 | CDLA-Permissive-2.0 |
 | `x25519-dalek` | 3.0.0 | BSD-3-Clause |
