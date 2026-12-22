@@ -11,6 +11,7 @@
 //
 // A catalog other than en.json may be missing (all five locales are still built, in English) or lack a key (that key
 // falls back to English), so a page never breaks; problems() names both once the catalog exists.
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,6 +88,11 @@ function scriptKeys(template, english) {
   return keys;
 }
 
+/** The first 8 hex digits of the SHA-256 of dist/og/<code>.jpg. */
+function ogVersion(code) {
+  return createHash('sha256').update(readFileSync(join(root, 'dist/og', `${code}.jpg`))).digest('hex').slice(0, 8);
+}
+
 /** One page in one locale. `strings`: the locale's catalog ({} where it has none); English fills every gap. */
 export function render(page, code, strings, english) {
   const template = readFileSync(join(I18N, 'templates', page.name + '.html'), 'utf8');
@@ -114,8 +120,9 @@ export function render(page, code, strings, english) {
     `<link rel="alternate" hreflang="x-default" href="${fallbackUrl(page)}">`,
     `<meta property="og:url" content="${url(page, code)}"><meta property="og:locale" content="${locale.og}">`,
     ...LOCALES.filter(item => item.code !== code).map(item => `<meta property="og:locale:alternate" content="${item.og}">`),
-    // The link-preview picture in the page's language (scripts/og_images.mjs renders it).
-    `<meta property="og:image" content="${PUBLIC}/og/${code}.jpg"><meta property="og:image:type" content="image/jpeg">`,
+    // The link-preview picture in the page's language (scripts/og_images.mjs renders it). ?v= is a hash of the picture,
+    // so chat apps and social sites, which cache previews by image URL, fetch a new picture under a new URL.
+    `<meta property="og:image" content="${PUBLIC}/og/${code}.jpg?v=${ogVersion(code)}"><meta property="og:image:type" content="image/jpeg">`,
     `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
     `<meta property="og:image:alt" content="${text('og.imageAlt')}"><meta name="twitter:card" content="summary_large_image">`,
   ].join('') : '');

@@ -113,9 +113,11 @@ describe('the pages in every language', () => {
   it('name a link-preview picture of the page\'s language that is served as a JPEG', async () => {
     for (const code of LOCALES) {
       const page = await (await manual(`/${code}/`)).response.text();
-      expect(page).toContain(`<meta property="og:image" content="https://fyl.at/og/${code}.jpg">`);
+      // ?v= changes with the picture, so previews cached by image URL are fetched again.
+      const image = page.match(new RegExp(`<meta property="og:image" content="https://fyl\\.at(/og/${code}\\.jpg\\?v=[0-9a-f]{8})">`))?.[1];
+      expect(image).toBeDefined();
       expect(page).toContain('<meta name="twitter:card" content="summary_large_image">');
-      const { response } = await manual(`/og/${code}.jpg`);
+      const { response } = await manual(image as string);
       expect(response.status).toBe(200);
       expect(response.headers.get('Content-Type')).toBe('image/jpeg');
       const bytes = new Uint8Array(await response.arrayBuffer());

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Link preview:** the og:image picture puts the logo, headline and subline in its centre 600 px, so apps that show a
+  square or 4:3 crop (iMessage, Telegram, Teams, Slack in compact mode) no longer cut the text off; file cards at the
+  sides are decoration. Its URL carries `?v=` and a hash of the picture, so previews cached by image URL refresh.
+
 ## 1.0.2 — 2026-12-15
 
 - **CLI dependencies:** security updates for four RustSec advisories: serde_json 1.0.157 (RUSTSEC-2026-0649,
