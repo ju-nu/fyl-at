@@ -24,6 +24,11 @@ updates:
       default-days: 14
     commit-message:
       prefix: deps
+    # ureq 3.6 switches the CLI's TLS from ring to aws-lc-rs (C code, CMake), which the reproducible cross builds and
+    # the license list would have to follow. Take it on purpose, not with the weekly updates; cargo audit still runs.
+    ignore:
+      - dependency-name: ureq
+        versions: ['>=3.6.0']
     groups:
       cargo:
         patterns: ['*']
