@@ -32,10 +32,12 @@ async function settle(rounds = 8) {
 // The time of a double click: for so long after the form and the link object changed places, Upload and Cancel upload
 // ignore a click (showView() in dist/app.js), so a test that presses one after the other waits like a person does.
 const doubleClick = () => vi.advanceTimersByTimeAsync(600);
-// Lets the page run, `ms` of fake time per round, until `check` passes.
+// Lets the page run, `ms` of fake time per round, until `check` passes. Hashing and decrypting take real time, however
+// fast the rounds go by, so it gives up after 300 rounds and 10 real seconds, whichever comes later.
 async function until(check: () => void, ms = 0) {
+  const started = performance.now();
   for (let round = 0; ; round++) {
-    try { check(); return; } catch (error) { if (round === 300) throw error; }
+    try { check(); return; } catch (error) { if (round >= 300 && performance.now() - started > 10_000) throw error; }
     await pause(); await vi.advanceTimersByTimeAsync(ms);
   }
 }
