@@ -141,7 +141,7 @@ h1,h2{font-kerning:auto}
 @media (hover:none) and (pointer:coarse){.touch-only{display:inline}.fine-only{display:none}}
 
 /* ---------- Shell: header, footer (the footer stays at the bottom of short pages) ---------- */
-.shell{display:flex;flex-direction:column;width:min(100% - 64px,1152px);min-height:100vh;min-height:100svh;margin-inline:auto}
+.shell{display:flex;flex-direction:column;width:min(100% - 64px,1152px);min-height:calc(100vh - var(--sender));min-height:calc(100svh - var(--sender));margin-inline:auto}
 .shell>main{flex:1}
 .site-header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:72px}
 .wordmark{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding-right:6px;text-decoration:none;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1}
@@ -153,16 +153,25 @@ h1,h2{font-kerning:auto}
 /* What fyl.at is on the left, its links on the right, ending on the margin line like the header's on every page, and under
    both the sender, bottom left (guide 02.7). The original YUTT wordmark (01_logo, never re-set
    in a font), one colour, 138 px wide, so its stroke S is the 8 px of the Balken; 3S = 24 px clear. */
-.site-footer{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:start;gap:40px 24px;padding:24px 0 48px;border-top:1px solid var(--line);font-size:var(--t-meta);line-height:20px;color:var(--ink-3)}
+.site-footer{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:start;gap:8px 24px;padding:24px 0;border-top:1px solid var(--line);font-size:var(--t-meta);line-height:20px;color:var(--ink-3)}
 .site-footer nav{display:flex;align-items:center;gap:0 20px;flex-wrap:wrap}
 .site-footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-2);text-decoration:none}
 .site-footer a[aria-current="page"]{color:var(--ink);font-weight:600}
 @media (hover:hover) and (pointer:fine){.site-footer a:hover{color:var(--ink);text-decoration:underline}}
 .footer-brand{line-height:44px}
 .footer-brand b{color:var(--ink);font-weight:600}
-.site-footer .yutt{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:flex-end;gap:32px;color:var(--ink-2)}
-.yutt svg{flex:none;display:block;width:138px;height:auto;color:var(--ink)}
-.yutt span{margin-bottom:-5px;font-size:var(--t-small);line-height:24px}
+/* The sender closes every page: a band of its own from edge to edge, the original YUTT wordmark (never re-set in a font)
+   at its smallest allowed width, 80 px, on the page's left margin, and one line on the right. A tone step, not the
+   brand's green, since a page has one green field at most and that one belongs to the file: Kreide in light, and
+   Dunkles Blaugruen in dark mode, where that is the ordinary surface. */
+:root{--sender:calc(72px + env(safe-area-inset-bottom,0px))}
+.sender{background:var(--well);color:var(--ink)}
+.sender a{display:flex;align-items:center;justify-content:space-between;gap:24px;width:min(100% - 64px,1152px);min-height:var(--sender);padding-bottom:env(safe-area-inset-bottom,0px);margin-inline:auto;color:inherit;font-size:var(--t-meta);line-height:20px;text-decoration:none}
+.sender span{display:inline-flex;align-items:center;gap:8px;color:var(--ink-2)}
+.sender .i{width:16px;height:16px;stroke-width:3;transition:transform var(--d-base) var(--ease-out)}
+.yutt-mark{flex:none;display:block;width:80px;height:auto}
+.sender a:focus-visible{outline-offset:-4px}
+@media (hover:hover) and (pointer:fine){.sender a:hover span{color:var(--ink);text-decoration:underline;text-underline-offset:4px}.sender a:hover .i{transform:translateX(4px)}}
 
 /* ---------- Buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid transparent;font-size:var(--t-ui);font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;user-select:none;
@@ -913,7 +922,7 @@ textarea.input{min-height:120px;resize:vertical}
   /* Stacked (guide 09.5): the headline on one line, no connecting line, the Balken 4 px inside the field, between the
      overline and the title, across the text column. */
   /* The page is as wide as the tool, so header, headline, panel, field and footer share their edges. */
-  .shell{width:min(100% - 64px,662px)}
+  .shell,.sender a{width:min(100% - 64px,662px)}
   .home{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"intro" "tool" "recent" "side";justify-content:center}
   .intro{display:block}
   .intro .now{display:inline}
@@ -936,7 +945,7 @@ textarea.input{min-height:120px;resize:vertical}
   .done>.case{margin-top:16px}
 }
 @media (max-width:560px){
-  .shell{width:calc(100% - 32px)}
+  .shell,.sender a{width:calc(100% - 32px)}
   .site-header{height:64px}
   .home{--h:40px;--lh:44px}
   .intro{margin-bottom:20px}
@@ -992,10 +1001,9 @@ textarea.input{min-height:120px;resize:vertical}
   .home[data-view="gone"] .tool{display:flex;flex-direction:column}
   .tool .cut{order:1;height:168px;margin:20px 0 0}
   .side .tw-head h2{white-space:normal}
-  .site-footer{gap:0;padding:24px 0 32px}
+  .site-footer{gap:0;padding:24px 0}
   .site-footer nav{margin-top:8px}
   .site-footer .lang-trigger{margin-right:0} /* its overhang made the page scroll sideways at 320 px */
-  .site-footer .yutt{gap:24px;margin-top:40px}
   .choices,.pair{grid-template-columns:1fr}
   .row{grid-template-columns:minmax(0,1fr) 44px 44px;gap:2px 8px}
   .row>.row-life{display:none}
@@ -1016,6 +1024,7 @@ textarea.input{min-height:120px;resize:vertical}
   .opt-face::before{display:none}
   .seg-pill{border:2px solid Highlight}
   .tw,.lo{border:1px solid CanvasText}
+  .sender{border-top:1px solid CanvasText}
   .tw-top{margin:0}
   .bar>i,.seg-pill::after{background:Highlight}
   .art{--art-edge:CanvasText;--art-sheet:Canvas;--art-node:CanvasText;--art-glyph:Canvas}
@@ -1044,8 +1053,8 @@ textarea.input{min-height:120px;resize:vertical}
   .modal:not([open]){opacity:0}
   @starting-style{.modal[open]{transform:none;opacity:0}}
   .code .flag.new{animation:none}
-  .tw-guide .go{transition:none}
-  .tw-guide:hover .go{transform:none}
+  .tw-guide .go,.sender .i{transition:none}
+  .tw-guide:hover .go,.sender a:hover .i{transform:none}
   .tick path{transition:none}
   .arrive{animation-name:vt-in;animation-duration:calc(150ms * var(--slow))}
   .lo-actions.awaiting .btn,.url.waiting::after{animation:none}

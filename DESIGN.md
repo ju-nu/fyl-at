@@ -2,7 +2,7 @@
 
 fyl.at is a tool for getting a file to someone. It has one main action: upload a file and get a link. The options are in plain language, and the terminal is a real second way in. The page is built to be used, not to advertise.
 
-fyl.at is a YUTT project and wears the YUTT corporate identity (Brand Guide 1.3.2). The product keeps its own name, mark and tagline in the header; YUTT signs as the sender in the footer.
+fyl.at is a YUTT project and wears the YUTT corporate identity (Brand Guide 1.3.2). The product keeps its own name, mark and tagline in the header; YUTT signs as the sender in a band of its own that closes every page.
 
 The product's main idea is that **the link exists before the file**. The interface shows this with one object and one line:
 
@@ -36,7 +36,7 @@ These rules of the guide bind every page. A change that breaks one needs a decis
 | Archivo in at most three weights, left-aligned; JetBrains Mono in 12 and 14 px for overlines, links, commands, keys and measures | 400, 600 and 700. One exception to the mono sizes: fields for a password, a key or a link are 16 px where a finger may type (`any-pointer: coarse`), because iOS zooms into smaller ones. Nothing is centred except labels inside buttons and cells |
 | Icons: 24 px grid, 2 px strokes, flat ends, mitred corners, one diagonal (about 55°) | The symbols in the templates; the cut corner of the file is the same diagonal |
 | Meaning never by colour alone | Errors carry a square with a cross, warnings a triangle, "ready" a tick, a chosen cell a 4 px bar |
-| The wordmark only as the original drawing, in one colour, at least 80 px wide, with clear space, one sender per surface, never locked up with another name | The footer: 138 px wide, 24 px clear, Grünschwarz or Gebrochenes Weiß, with "fyl.at, a YUTT project" beside it as text. Not in the link preview, whose sender is the product |
+| The wordmark only as the original drawing, in one colour, at least 80 px wide, with clear space, one sender per surface, never locked up with another name | The band that closes every page: 80 px wide (the guide's smallest step) on the left margin, Grünschwarz on Kreide, in dark mode Gebrochenes Weiß on Dunkles Blaugrün, with "fyl.at, a YUTT project" at the other end of the band as text. Not in the link preview, whose sender is the product |
 | Motion along the axes in steps of 8 px, one curve, 100, 200 or 300 ms, no bounce; only dialogs scale (.96 to 1) | See *Motion* |
 
 The names and logos of fyl.at and YUTT are not covered by the repository's license ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md#names-and-logos)).
@@ -140,7 +140,7 @@ Rules:
 
 ## Layout
 
-**Shell.** Content is `min(100% − 64px, 1152px)` wide on twelve columns with 24 px gutters: seven for the tool, five for what stands beside it. Up to 1000 px wide there is one column of at most 662 px, the tool's own width, so header, headline, panel, field and footer share their edges; below 561 px the side gutters are 16 px. The header is 72 px tall (64 px on phones) and holds the wordmark (44 px target) and, on the right, *CLI* plus the theme button. Download, report and privacy pages show *Send a file* instead of *CLI*. The footer reads "fyl.at · Fyl for now." on the left, *Report a file*, *Privacy*, *For AI agents* (the llms.txt, in a new tab on the upload and download pages), *Source* and the language menu on the right (on download pages the theme button too), ending on the margin line on every page, and under both the sender: the YUTT wordmark and "fyl.at, a YUTT project", one link to yutt.de. On short pages the footer stays at the bottom of the screen (the shell is a column at least 100svh tall).
+**Shell.** Content is `min(100% − 64px, 1152px)` wide on twelve columns with 24 px gutters: seven for the tool, five for what stands beside it. Up to 1000 px wide there is one column of at most 662 px, the tool's own width, so header, headline, panel, field and footer share their edges; below 561 px the side gutters are 16 px. The header is 72 px tall (64 px on phones) and holds the wordmark (44 px target) and, on the right, *CLI* plus the theme button. Download, report and privacy pages show *Send a file* instead of *CLI*. The footer reads "fyl.at · Fyl for now." on the left, *Report a file*, *Privacy*, *For AI agents* (the llms.txt, in a new tab on the upload and download pages), *Source* and the language menu on the right (on download pages the theme button too), ending on the margin line on every page. Under it the page closes with **the sender's band** (`.sender`, 72 px, edge to edge): the YUTT wordmark on the left margin, "fyl.at, a YUTT project ↗" on the right, one link to yutt.de. It is a tone step (`--well`): Kreide in light, so it is no second green field beside the file's, and Dunkles Blaugrün in dark mode, where that is the ordinary surface. On short pages both stay at the bottom of the screen (the shell is a column as tall as the screen without the band).
 
 **Home.** The tool comes first.
 

@@ -28,8 +28,8 @@ not apply to them.
 
 ## Names and logos
 
-The names and logos of fyl.at and YUTT, among them the YUTT wordmark in the pages' footers and the fyl.at mark in the
-header, the icons and the link previews, are not covered by the AGPL license grant. The license therefore gives no
+The names and logos of fyl.at and YUTT, among them the YUTT wordmark at the end of every page and the fyl.at mark in
+the header, the icons and the link previews, are not covered by the AGPL license grant. The license therefore gives no
 permission to use them for a copy or a modified version.
 
 ## Test vectors

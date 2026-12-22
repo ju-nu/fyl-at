@@ -4,8 +4,8 @@
 
 - **New look:** fyl.at is a YUTT project and now wears YUTT's design on every page, light and dark: deep green on
   off-white, square edges, the typeface Archivo, and one line that runs from the headline into the terminal and there
-  becomes the yellow-green bar. The upload stays first, and every step and option is where it was. The footer
-  names YUTT as the sender ([DESIGN.md](DESIGN.md)).
+  becomes the yellow-green bar. The upload stays first, and every step and option is where it was. A band at
+  the end of every page names YUTT as the sender ([DESIGN.md](DESIGN.md)).
 - **Closed links:** the page for a link that expired, was used or was deleted now shows what happened: the line between
   the file and you is cut. A page waiting for an upload and an encrypted link without its key have a small drawing too.
 - **Upload page:** a click right after choosing a file counts. For about 300 ms, while the file moved into its place, a
