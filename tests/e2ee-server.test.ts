@@ -360,7 +360,8 @@ describe('/d/ for encrypted transfers (docs/E2EE.md §9.5, §12.2)', () => {
       // No address of the file in the page, so without JavaScript nothing opens it.
       expect(page).not.toContain(`href="https://fyl.at/d/${id}`);
       expect(page).toContain('<meta property="og:title" content="An encrypted file on fyl.at">');
-      expect(page).not.toMatch(/og:image|Quarterly|fyl-[\w-]{8}\.age/);
+      expect(page).toContain('<meta property="og:image" content="https://fyl.at/og/file/locked.png">');
+      expect(page).not.toMatch(/Quarterly|fyl-[\w-]{8}\.age/);
     }
     expect(await record(id)).toMatchObject({ downloads: 0 });
   });
@@ -515,7 +516,7 @@ describe('/d/ for encrypted transfers (docs/E2EE.md §9.5, §12.2)', () => {
     expect((await call(`/d/${id}?preview=1`, { headers: { 'User-Agent': 'Twitterbot/1.0', Accept: '*/*' } })).status).toBe(404);
     const page = await (await call(`/d/${id}`, { headers: { 'User-Agent': 'Twitterbot/1.0', Accept: '*/*' } })).text();
     expect(page).toContain('<meta property="og:description" content="An end-to-end encrypted file shared with you on fyl.at.">');
-    expect(page).toContain('<meta name="twitter:card" content="summary">');
+    expect(page).toContain('<meta name="twitter:card" content="summary_large_image">');
   });
 
   it('serves the download page\'s code and the E2EE modules for revalidation on every load, other vendor files as before', async () => {
