@@ -1,4 +1,4 @@
-// Renders the link-preview pictures: dist/og/<lang>.jpg (1200×630, og:image of the home, privacy and report pages,
+// Renders the link-preview pictures: dist/og/<lang>.jpg (1200×630, content in the centre 600 px for square crops; og:image of the home, privacy and report pages,
 // from scripts/og-image.html with the og.* strings of i18n/<lang>.json) and dist/apple-touch-icon.png (180×180, from
 // dist/favicon.svg). The PNGs are committed; run this after changing the picture or its strings.
 // Playwright is not a dependency of fyl: point FYL_PLAYWRIGHT at an installed copy's package folder, e.g.
@@ -16,13 +16,21 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.goto(pathToFileURL(root + 'scripts/og-image.html').href);
 for (const { code } of locales) {
   const strings = JSON.parse(readFileSync(`${root}i18n/${code}.json`, 'utf8'));
-  await page.evaluate(async strings => {
+  await page.evaluate(async ({ strings, code }) => {
     for (const id of ['headline', 'subline', 'expires']) document.getElementById(id).textContent = strings['og.' + id];
+    // The file sizes on the decorative cards, in the locale's notation (12,4 GB; 12,4 Go in French).
+    for (const el of document.querySelectorAll('[data-size]')) {
+      const [value, unit] = el.dataset.size.split(' ');
+      el.textContent = `${new Intl.NumberFormat(code).format(Number(value))} ${code === 'fr' ? unit.replace('B', 'o') : unit}`;
+    }
     await document.fonts.ready;
-    // A longer headline gets a smaller size until it fits on one line.
+    // A longer headline gets a smaller size until it fits in two lines of the centre column.
     const headline = document.getElementById('headline');
-    for (let size = 98; headline.scrollWidth > headline.clientWidth && size > 60; size -= 2) headline.style.fontSize = size + 'px';
-  }, strings);
+    const fits = (el, lines) => el.scrollWidth <= el.clientWidth && el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) * lines + 1;
+    for (let size = 64; !fits(headline, 2) && size > 44; size -= 2) headline.style.fontSize = size - 2 + 'px';
+    const subline = document.getElementById('subline');
+    for (let size = 30; !fits(subline, 1) && size > 22; size -= 1) subline.style.fontSize = size - 1 + 'px';
+  }, { strings, code });
   // JPEG: a gradient this size is about 300 KB as PNG, and some chat apps skip previews of that size.
   await page.screenshot({ path: `${root}dist/og/${code}.jpg`, type: 'jpeg', quality: 88 });
   console.log(`Rendered dist/og/${code}.jpg`);
