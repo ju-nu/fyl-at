@@ -1,6 +1,10 @@
 /* Download page, served for /d/<id> links opened in a browser, on top of styles.css. The Worker sets html[data-state]
    (ready, protected, unlocked, uploading, gone) and data-once, data-risky, data-protected; download.js adds data-stalled
-   and data-error (wrong, paused, or format for a password the server would refuse). One centred card, 520 px. */
+   and data-error (wrong, paused, or format for a password the server would refuse). One centred card, six columns.
+   The recipient's end of the line: it comes in from the left margin, meets the card's head, the one Dunkles Blaugruen
+   field of this page, and goes on inside it as the Balken. While the sender still uploads, the Balken has only reached
+   the card; it grows to its length once the file is there. A link that closed (gone) has no line and no field in the
+   card: beside it stands the same scene with the connection cut (.cut in styles.css). */
 
 /* Each block lists the states it belongs to in data-in and is hidden in all others. */
 [data-in]:not(:is([data-state=ready] [data-in~=ready],[data-state=protected] [data-in~=protected],[data-state=unlocked] [data-in~=unlocked],[data-state=uploading] [data-in~=uploading],[data-state=gone] [data-in~=gone],[data-state=key] [data-in~=key])),
@@ -11,149 +15,186 @@ html:not([data-once]) .dl-once,html:not([data-risky]) .dl-warn,html:not([data-st
    that doesn't open the file) and data-key-error (invalid, wrong, other). The download is a button, never a link to
    /d/, and without JavaScript the page says how else to open the file. */
 html[data-e2ee] #download,html[data-e2ee] .ns-raw,html:not([data-e2ee]) .ns-e2ee{display:none}
-noscript code{font-family:var(--mono);font-size:var(--t-xs)}
+noscript code{font-size:var(--t-mono)}
 .dl-exposed{margin-top:16px}
-.keybox .field{margin-top:10px}
-.keyfield .i{flex:none;width:18px;height:18px;margin-right:10px;color:var(--ink-3)}
+.keybox .field{margin-top:8px}
+.keyfield .i{flex:none;width:20px;height:20px;margin-right:10px;color:var(--ink-3)}
 .keyfield input{font-family:var(--mono);font-variant-ligatures:none;letter-spacing:.01em}
 [data-key-error] .keyfield{border-color:var(--danger)}
-[data-key-error] .keyfield:focus-within{box-shadow:0 0 0 1px var(--danger)}
 [data-key-error] #key-message{color:var(--danger)}
-.keybox .meta{margin-top:10px}
+.keybox .meta{margin-top:12px}
 [data-state=protected] #open-file,[data-state=protected] #key-note{display:none}
 /* The decryption code didn't load: no key field, and Try again (which reloads) shows on the password card too. */
 [data-key-error=load] #key-note{display:none}
 [data-state=protected][data-key-error=load] #open-file{display:inline-flex}
 .save-error{color:var(--danger)}
 /* Running: still focusable, so keyboard focus stays on it (aria-disabled, not disabled). */
-#save[aria-disabled=true]{background:var(--disabled-bg);color:var(--disabled-ink);box-shadow:none;cursor:not-allowed;transform:none}
+#save[aria-disabled=true]{background:var(--closed);color:var(--ink-3);cursor:not-allowed}
 /* A browser that can't decrypt (data-platform) shows the gone card, and keeps the terminal with the key. */
 html[data-platform] details.term[data-in]{display:block}
-.save .note{margin-top:14px}
+.save .note{margin-top:16px}
 #save-again{margin-top:12px}
 #save-progress .status{margin-top:16px}
 #saved-line{margin-top:16px}
 
 /* Unlocking loads the page again (the form posts to it): the lock tile becomes the file icon and the title the name in
-   a cross-document view transition. Every other part crossfades (styles.css). */
+   a cross-document view transition; the rest of the page switches at once (styles.css). */
 @view-transition{navigation:auto}
 .dl-head .dl-badge,.dl-head .dl-tile{view-transition-name:dlicon}
 #file-title{view-transition-name:dltitle}
 ::view-transition-old(dltitle),::view-transition-new(dltitle){height:100%;object-fit:none;object-position:left top}
 
-.dl{display:grid;grid-template-columns:minmax(0,520px);justify-content:center;align-content:start;padding:32px 0 64px}
-.dl .panel{padding:28px;box-shadow:var(--shadow-card)}
-.dl-head{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center}
+.dl{--card:564px;--pad:32px;container-type:inline-size;display:grid;grid-template-columns:minmax(0,var(--card));justify-content:center;align-content:start;padding:48px 0 96px}
+.dl .panel{padding:0 calc(var(--pad) - 1px) calc(var(--pad) - 1px)}
+.dl noscript p{margin-top:24px}
+.dl-head{--ink:var(--field-ink);--ink-2:var(--field-ink);--ink-3:var(--field-ink-2);--well:var(--field-2);position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center;--art-edge:var(--field-ink);--art-sheet:var(--field);margin:-1px calc(var(--pad) * -1) 0;padding:32px var(--pad) 64px;background:var(--field);color:var(--ink)}
+.dl-head::after{content:'';position:absolute;left:0;bottom:28px;width:50%;height:8px;background:var(--signal);transform-origin:left center;transition:width var(--d-slide) var(--ease-out);animation:connect calc(300ms * var(--slow)) var(--ease-out) 200ms both}
+.dl-head::before{content:'';position:absolute;right:100%;bottom:31px;width:calc((100cqw - var(--card)) / 2);height:2px;background:var(--line)}
+/* Still uploading: the connection stands, the file is not here yet. A Balken half across the field read as half done. */
+[data-state=uploading] .dl-head::after{width:var(--pad)}
+/* Closed: the card and the picture share the page, six columns each; the card is plain. */
+[data-state=gone] .dl{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+[data-state=gone] .dl-head{--ink:inherit;--ink-2:inherit;--ink-3:inherit;--well:inherit;padding-bottom:0;background:none;color:inherit}
+[data-state=gone] .dl-head::before,[data-state=gone] .dl-head::after{display:none}
+[data-state=gone] .dl-tile{background:var(--closed)}
 /* An image link's picture (download.js, from <link>?preview=1): whole, on the well colour, in a frame of fixed height
    that shows before the picture arrives, so the Download button below it never moves. */
-.dl-preview{margin:20px 0 0;height:300px;display:flex;justify-content:center;align-items:center;background:var(--well);border-radius:var(--r-well);overflow:hidden}
+.dl-preview{margin:32px 0 0;height:320px;display:flex;justify-content:center;align-items:center;border:1px solid var(--cell-line);background:var(--cell);overflow:hidden}
 .dl-preview[hidden]{display:none}
-@media (max-width:480px){.dl-preview{height:220px}}
-.dl-preview-open{display:flex;justify-content:center;align-items:center;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:inherit}
+@media (max-width:480px){.dl-preview{height:224px}}
+.dl-preview-open{display:flex;justify-content:center;align-items:center;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .dl-preview img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
 /* A click opens the picture as large as the window allows (never larger than it is); a click anywhere or Esc closes it. */
 .dl-zoom{max-width:none;max-height:none;width:100%;height:100%;margin:0;padding:16px;border:0;background:none;display:none;
-  align-items:center;justify-content:center;cursor:zoom-out;opacity:1;transition:opacity var(--d-base) ease,overlay var(--d-base) allow-discrete,display var(--d-base) allow-discrete}
+  align-items:center;justify-content:center;cursor:zoom-out;opacity:1;transition:opacity var(--d-base) var(--ease-out),overlay var(--d-base) allow-discrete,display var(--d-base) allow-discrete}
 .dl-zoom[open]{display:flex}
 .dl-zoom:focus{outline:none}
 .dl-zoom:not([open]){opacity:0}
 @starting-style{.dl-zoom[open]{opacity:0}}
-.dl-zoom::backdrop{background:rgb(0 0 0 / .85)}
-.dl-zoom img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:var(--r-well);box-shadow:var(--shadow-dialog)}
-.dl-zoom-x{position:fixed;top:12px;right:12px;color:#fff;background:rgb(0 0 0 / .4)}
+.dl-zoom::backdrop{background:var(--scrim)}
+.dl-zoom img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.dl-zoom-x{position:fixed;top:12px;right:12px;color:var(--toast-ink);background:var(--toast-bg)}
 @media (prefers-reduced-motion:reduce){.dl-zoom{transition:none}}
-.dl-head .file-ico{width:40px;height:48px;margin:0 0 0 5px}
-.dl-head .file-ico svg{width:40px;height:48px}
-.dl-head .ext{bottom:5px;left:-5px}
-.dl h1{font-size:var(--t-h);font-weight:600;line-height:28px;letter-spacing:-.01em;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:left;text-wrap:pretty}
-.dl-meta{margin-top:4px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.dl-head .file-ico{justify-self:center}
+.dl h1{font-size:var(--t-h);font-weight:600;line-height:36px;letter-spacing:-.01em;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:left;text-wrap:pretty}
+.dl-meta{margin-top:0;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
-/* The lifetime line: time left in words, the date, the share of the lifetime left. Dashed with a tag once closed. */
-.life{margin-top:20px}
+/* Two drawings in the hand of the home page's (.art in styles.css), only where the words alone leave a question. Waiting: the
+   link stands, the file is on its way, your side is still empty. Encrypted without its key: the link's last part, after
+   the #, is the empty one. */
+.step-art{width:270px;height:72px;margin-top:32px}
+.key-art{width:264px;height:48px}
+[data-state=protected] .key-art,[data-key-error=load] .key-art{display:none}
+
+/* The lifetime line: time left in words, the date, the share of the lifetime left. An empty outline once closed. */
+.life{margin-top:24px}
 .life p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .life p strong{font-size:var(--t-ui);font-weight:600;color:var(--ink)}
 .life .bar{margin-top:8px}
-.warnbox{display:flex;gap:10px;margin-top:20px;padding:12px 14px;border:1px solid var(--warn-line);border-radius:var(--r-well);background:var(--warn-wash);font-size:var(--t-small);line-height:20px;color:var(--ink)}
-.warnbox .i{width:18px;height:18px;margin-top:1px;color:var(--warn)}
+.dl-gone .bar{background:none;border:1px solid var(--field-line)}
+.warnbox{display:flex;gap:12px;margin-top:24px;padding:12px 16px;background:var(--warn-wash);font-size:var(--t-small);line-height:20px;color:var(--ink)}
+.warnbox .i{color:var(--warn)}
 .warnbox b{font-weight:600}
-.dl .btn-lg{margin-top:20px}
-.dl .note{margin-top:14px}
+.dl .btn-lg{margin-top:24px}
+.dl .note{margin-top:16px}
 
-/* Password: the field sits directly under its instruction. Wrong: one shake. Paused: a dashed field and a countdown on
+/* Password: the field sits directly under its instruction. Wrong: it steps in once from the left, no bounce. Paused: a quiet field and a countdown on
    the button. */
-.dl-lead{margin-top:20px;display:block;font-size:var(--t-ui);color:var(--ink-2)}
-.pw{margin-top:10px;min-height:52px}
+.dl-lead{margin-top:24px;display:block;font-size:var(--t-ui);color:var(--ink-2)}
+.pw{margin-top:8px}
 .pw input{font-family:var(--mono);font-variant-ligatures:none;letter-spacing:.06em}
 .pw input[type="text"]{letter-spacing:.01em}
-.pw .lock{display:none;width:18px;height:18px;margin-right:10px;color:var(--ink-3)}
+@media not (any-pointer:coarse){html:not([data-error=paused]) .pw input{font-size:var(--t-mono)}}
+.pw .lock{display:none;width:20px;height:20px;margin-right:10px;color:var(--ink-3)}
 [data-error=wrong] .pw,[data-error=format] .pw{border-color:var(--danger)}
-[data-error=wrong] .pw:focus-within,[data-error=format] .pw:focus-within{box-shadow:0 0 0 1px var(--danger)}
-.pw.shake{animation:shake calc(300ms * var(--slow)) var(--ease-out)}
-@keyframes shake{0%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}100%{transform:translateX(0)}}
-[data-error=paused] .pw{border-style:dashed;border-color:var(--line-3);background:var(--well);box-shadow:none;padding-right:14px}
+.pw.shake{animation:shake calc(200ms * var(--slow)) var(--ease-out)}
+@keyframes shake{from{transform:translateX(-8px)}}
+[data-error=paused] .pw{border-color:var(--line-3);background:var(--well);padding-right:14px}
 [data-error=paused] .pw .lock{display:inline-block}
 [data-error=paused] .pw input{font-family:var(--sans);letter-spacing:0;color:var(--ink-2);cursor:not-allowed}
 [data-error=paused] .pw input::placeholder{color:var(--ink-2);opacity:1}
 [data-error=paused] .pw .btn-icon,[data-error=paused] #tries-note{display:none}
-.msg{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:var(--t-small);line-height:20px;color:var(--ink-2)}
+.msg{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:var(--t-small);line-height:20px;color:var(--ink-2)}
 .msg:empty{display:none}
-.msg .i{width:16px;height:16px;margin:2px 0 0 -1px}
-[data-error=wrong] .msg,[data-error=format] .msg{color:var(--danger)}
-.dl form .meta{margin-top:10px}
-.ok-line{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:var(--t-small);line-height:20px;color:var(--ok)}
-.ok-line .i{width:18px;height:18px}
+.msg .i{width:16px;height:16px;stroke-width:3;margin:2px 0 0 -1px}
+/* An error stands on its own tone behind the square with the cross; the triangle is for warnings (guide 07.2). */
+[data-error=wrong] .msg:not(.save-error),[data-error=format] .msg:not(.save-error),[data-key-error] #key-message,.save-error{position:relative;padding:8px 12px 8px 40px;background:var(--danger-wash);color:var(--danger)}
+[data-error=wrong] .msg .i,[data-error=format] .msg .i,[data-key-error] #key-message .i,.save-error .i{display:none}
+[data-error=wrong] .msg:not(:empty)::before,[data-error=format] .msg:not(:empty)::before,[data-key-error] #key-message::before,.save-error::before{content:'';position:absolute;top:8px;left:12px;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ico-error) center/20px no-repeat;mask:var(--ico-error) center/20px no-repeat}
+.dl form .meta{margin-top:12px}
+.ok-line{display:flex;align-items:flex-start;gap:8px;margin-top:24px;padding:8px 12px;background:var(--ok-wash);font-size:var(--t-small);line-height:20px;color:var(--ok)}
 
 /* Still uploading: a status row over the real progress, no dead button. Grey once the sender seems gone. */
-.status{display:flex;justify-content:space-between;gap:12px;margin-top:20px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.status strong{font-weight:500;color:var(--ink-2)}
+.status{display:flex;justify-content:space-between;gap:12px;margin-top:24px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.status strong{font-weight:600;color:var(--ink-2)}
 .prog{margin-top:8px}
-.prog>i{background:var(--bar);transform:scaleX(var(--v,0));transition:transform calc(300ms * var(--slow)) var(--ease-out),background-color var(--d-base) ease}
-.prog.done>i{background:var(--ok-bar)}
+.prog>i{transform:scaleX(var(--v,0));transition:transform calc(300ms * var(--slow)) var(--ease-out),background-color var(--d-base) var(--ease-out)}
 [data-stalled] .prog>i{background:var(--stall)}
 
-/* "Download in a terminal": a disclosure under a rule; open, the command in the dark terminal window (styles.css). */
-.term{margin-top:20px;border-top:1px solid var(--line)}
-.term summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;list-style:none;cursor:pointer;color:var(--ink-2);font-weight:500}
+/* "Download in a terminal": a disclosure under a rule; open, the command in a plain cell, because the card's head is this
+   page's field. */
+.term{margin:24px 0 -16px;border-top:1px solid var(--line)}
+.term summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;list-style:none;cursor:pointer;color:var(--ink-2);font-weight:600}
 .term summary::-webkit-details-marker{display:none}
 /* The chevron's ink, not its box, ends on the edge the Download button and the window end on (its glyph sits 5 px in). */
-.term summary .i-chev{margin-right:-5px;transition:transform var(--d-base) var(--ease-out)}
-.term[open]:not([data-shut]) summary .i-chev{transform:rotate(180deg)}
+.term summary .i-chev{margin-right:-5px}
+.term[open]:not([data-shut]) summary .i-chev{transform:scaleY(-1)}
 .term summary span{display:inline-flex;align-items:center;gap:8px}
-.term summary span .i{width:18px;height:18px;margin-left:-3px;color:var(--ink-3)}
+.term summary span .i{width:20px;height:20px;margin-left:-3px;color:var(--ink-3)}
 @media (hover:hover) and (pointer:fine){.term summary:hover{color:var(--ink)}}
 /* Its height eases in download.js (.sizing); the window fades and slides like a .reveal's content. */
-.term-window{margin:2px 0 6px;border-radius:var(--r-well);box-shadow:none;
-  transition:opacity var(--d-reveal) var(--ease-drawer),transform var(--d-reveal) var(--ease-drawer)}
-.term:is([data-opening],[data-shut]) .term-window{opacity:0;transform:translateY(-6px)}
+.term-window{--tw-x:16px;margin:0 0 16px;
+  transition:opacity var(--d-reveal) var(--ease-out),transform var(--d-reveal) var(--ease-out)}
+.term:is([data-opening],[data-shut]) .term-window{opacity:0;transform:translateY(-8px)}
 .term[data-shut] .term-window{transition-duration:var(--d-close);transition-timing-function:var(--ease-out)}
-.term-window .code{margin-top:10px}
-.term-window .out{margin-bottom:0}
-.term-window .hint{margin:0;padding:10px var(--tw-x) 14px;color:var(--ink-3)}
+.term-window .tw-bar{padding-bottom:12px}
+.term-window .out{padding-bottom:0}
+.term-window .hint{margin:0;padding:12px var(--tw-x) 14px;color:var(--ink-3)}
 
-.dl-gone .text{margin-top:20px;color:var(--ink-2);text-wrap:pretty}
+.dl-gone .text{margin-top:24px;color:var(--ink-2);text-wrap:pretty}
 /* Under the card: the trust line and Report this file. */
-.after{display:flex;align-items:flex-start;justify-content:space-between;gap:4px 16px;margin-top:12px}
+.after{display:flex;align-items:flex-start;justify-content:space-between;gap:4px 32px;margin-top:12px}
 .after p{max-width:34em;padding-top:12px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
-.report-link{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;font-size:var(--t-small);font-weight:500;color:var(--ink);text-decoration:none}
-.report-link .i{width:16px;height:16px;margin-left:-3px;color:var(--ink-2)}
-@media (hover:hover) and (pointer:fine){.report-link:hover{text-decoration:underline}}
+.report-link{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;font-size:var(--t-small);font-weight:600;color:var(--accent-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.report-link .i{width:16px;height:16px;stroke-width:3;margin-left:-3px}
+@media (hover:hover) and (pointer:fine){.report-link:hover{color:var(--ink);text-decoration-thickness:2px}}
 
+/* The footer here also holds the theme button, whose ink, not its 44 px target, ends on the margin line. */
+.dl~.site-footer nav{margin-right:-13px}
+/* Narrow halves: the picture of a closed link at 5/6, so the file keeps its margin. */
+@media (min-width:1001px) and (max-width:1199px){.dl .cut .art{top:calc(50% - 90px);left:calc(50% - 235px);width:470px;height:180px}}
+/* Stacked: no line outside, the Balken 4 px inside the field, across the text column. */
+@media (max-width:1000px){
+  .dl{--card:100%}
+  .dl-head{padding-bottom:56px}
+  .dl-head::before{display:none}
+  .dl-head::after{left:var(--pad);bottom:24px;width:calc(100% - 2 * var(--pad));height:4px}
+  [data-state=gone] .dl{grid-template-columns:minmax(0,1fr)}
+  /* The words and the button come first, the picture under them. */
+  .dl .cut{height:264px;margin-top:16px}
+}
 @media (max-width:560px){
-  .dl{padding-top:12px}
-  .dl .panel{padding:20px}
+  .dl{--pad:20px;padding:12px 0 64px}
+  .dl-head{padding:24px var(--pad) 48px}
+  .dl-head::after{bottom:24px}
+  .dl h1{font-size:24px;line-height:32px}
+  [data-state=gone] .dl-head{padding-bottom:0}
+  .dl .cut{height:184px}
+  .step-art{width:180px;height:48px;margin-top:24px}
+  .key-art{width:176px;height:32px}
   .after{flex-direction:column-reverse;gap:0}
   .after p{padding-top:4px}
   /* Room for "curl -fOJ 'https://fyl.at/d/" on the command's first line at 390 px: a narrower column and gutter. */
-  .term-window{--tw-x:12px;--tw-inset:4px;--tw-gap:6px}
+  .term-window{--tw-x:12px;--tw-gap:6px}
 }
 @media (prefers-reduced-motion:reduce){
   .pw.shake{animation:none}
+  .dl-head::after{animation:none;transition:none}
   .term-window{transition:none}
-  .term summary .i-chev{transition:none}
-  .prog>i{transition:transform 0s,background-color var(--d-base) ease}
+  .prog>i{transition:transform 0s,background-color var(--d-base) var(--ease-out)}
 }
 
 /* After a one-time download started, the label ("Download again (only if it broke)") is longer than the button at
    phone widths in most languages: it wraps inside the button instead of running past its edges. */
-#download{white-space:normal;text-align:center;text-wrap:balance;padding-block:10px}
+#download{white-space:normal;text-align:center;text-wrap:balance;padding-block:8px}
 #download .i{flex:none}

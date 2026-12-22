@@ -29,6 +29,9 @@ let navigatorExtras: Record<string, unknown> = {};
 async function settle(rounds = 8) {
   for (let round = 0; round < rounds; round++) { await pause(); await vi.advanceTimersByTimeAsync(0); }
 }
+// The time of a double click: for so long after the form and the link object changed places, Upload and Cancel upload
+// ignore a click (showView() in dist/app.js), so a test that presses one after the other waits like a person does.
+const doubleClick = () => vi.advanceTimersByTimeAsync(600);
 // Lets the page run, `ms` of fake time per round, until `check` passes.
 async function until(check: () => void, ms = 0) {
   for (let round = 0; ; round++) {
@@ -75,6 +78,8 @@ async function open(url: string, setup: (doc: Doc) => void, script: () => Promis
   return {
     doc, win, el, location: () => address,
     text: (id: string) => el(id).textContent,
+    // A command as it reads and is copied: its HTML without the tags that colour it and let it break.
+    command: (id: string) => String(el(id).innerHTML).replace(/<[^>]*>/g, '').replaceAll('&#39;', "'"),
     // The Upload button's visible label: its action, or while it can't be pressed the reason.
     button: () => el(el('create-button').disabled ? 'go-a' : 'go-b').textContent,
     // The refresh of the recent uploads the page leaves for an idle moment.
@@ -90,7 +95,7 @@ async function open(url: string, setup: (doc: Doc) => void, script: () => Promis
   };
 }
 // @ts-expect-error: browser scripts without type declarations.
-const openApp = (hash = '') => open('https://fyl.at/' + hash, () => {}, () => import('../dist/i18n.js').then(() => import('../dist/app.js')));
+const openApp = (hash = '', setup: (doc: Doc) => void = () => {}) => open('https://fyl.at/' + hash, setup, () => import('../dist/i18n.js').then(() => import('../dist/app.js')));
 const openDownload = (state: Record<string, unknown>, hidden = false) => open(`https://fyl.at/d/${D}/report.pdf`, doc => {
   doc.getElementById('fyl-state').textContent = JSON.stringify(state); doc.hidden = hidden;
 // @ts-expect-error: browser scripts without type declarations.
@@ -274,6 +279,7 @@ describe('interrupted uploads across tabs and reloads', () => {
     expect(page.text('form-error')).toBe('This upload is continuing in another tab.');
     expect(api.upload).not.toHaveBeenCalled();
     release();
+    await doubleClick();
     await until(() => expect(page.el('create-button').disabled).toBe(false));
     expect([page.text('pending-tail'), page.text('form-error'), page.button()]).toEqual(['. Choose the same file to resume.', '', 'Resume upload']);
     api.upload.mockImplementationOnce(started(() => { throw interrupted(); }));
@@ -303,6 +309,7 @@ describe('interrupted uploads across tabs and reloads', () => {
     api.upload.mockImplementation(started(() => { throw interrupted(); }));
     await page.el('create-button').fire('click');
     expect([page.text('form-error'), api.upload.mock.calls.length]).toEqual([RESUME_HINT, 1]);
+    await doubleClick();
     await page.el('create-button').fire('click');
     expect([page.text('form-error'), api.upload.mock.calls.length]).toEqual(['Reload the page to resume this upload again.', 1]);
     page = await openApp();
@@ -596,6 +603,38 @@ describe('pasting a file', () => {
   });
 });
 
+// Choosing a file, and Upload becoming the link, morph with a view transition. While one runs, what it captured takes no
+// clicks, and neither does what lies under its layer: an option or Upload clicked right after choosing was lost.
+describe('the morph after choosing a file', () => {
+  it('leaves the Upload button out of it, which only morphs into the link and back', async () => {
+    const page = await openApp(), linking: boolean[] = [];
+    Object.assign(page.doc, { visibilityState: 'visible', startViewTransition(update: () => void) {
+      linking.push(page.el('main').attributes.has('data-linking')); // what the old picture is taken with
+      update();
+      return { ready: Promise.resolve(), finished: Promise.resolve() };
+    } });
+    await choose(page, file());
+    expect([linking, page.el('chosen-file').hidden, page.el('create-button').disabled]).toEqual([[false], false, false]);
+    await page.el('remove-file').fire('click'); await settle();
+    expect([linking, page.el('dropzone').hidden]).toEqual([[false, false], false]);
+    await choose(page, file());
+    api.upload.mockImplementationOnce(started(() => new Promise(() => {})));
+    void page.el('create-button').fire('click');
+    await settle();
+    expect([linking, page.el('main').dataset.view]).toEqual([[false, false, false, true], 'progress']);
+  });
+
+  it('keeps the page itself live: not captured, and not covered by the transition\'s layer', async () => {
+    const css = await (await env.ASSETS.fetch('https://fyl.at/styles.css')).text();
+    expect(css).toMatch(/:root\s*{\s*view-transition-name:\s*none;?\s*}/);
+    expect(css).toMatch(/::view-transition\s*{\s*pointer-events:\s*none;?\s*}/);
+    expect(css).not.toMatch(/::view-transition-(?:old|new)\(root\)/);
+    // Upload and the link object are named only for the morph between them.
+    expect([...css.matchAll(/([^{}]*){[^{}]*view-transition-name:\s*linkobj/g)].map(match => match[1].replace(/\/\*[\s\S]*?\*\//g, '').trim()))
+      .toEqual(['.home[data-linking] #create-button,.home[data-linking] #lo']);
+  });
+});
+
 // A folder becomes one zip (docs/FOLDER-ZIP.md). dist/zip.js builds it (tests/folder-zip.test.ts holds it to the
 // vectors); here the page: the card while the folder is read, refusals, what the upload and its resume record get.
 describe('folders', () => {
@@ -622,7 +661,7 @@ describe('folders', () => {
     expect([page.el('repick').getAttribute('aria-label'), page.el('repick').getAttribute('aria-describedby'), page.el('remove-file').getAttribute('aria-label')])
       .toEqual(['Choose a different folder', 'selected-name selected-size selected-note', 'Remove folder']);
     expect(page.text('live-status')).toBe('Preparing the folder…');
-    expect(page.text('cli-upload-command')).toBe("fyl './photos'");
+    expect(page.command('cli-upload-command')).toBe("fyl './photos'");
     expect(api.crcPass.mock.calls[0][0].map(file => (file as File).name)).toEqual(['a.txt', 'b.txt']);
     finish([0x363a3020, 0x2c2c2a2a]); await settle();
     expect([meta(page), page.button(), page.text('live-status')])
@@ -660,6 +699,7 @@ describe('folders', () => {
     await settle();
     // While it uploads, the row shows the size and the options it was sent with.
     expect([page.doc.getElementById('main').dataset.view, meta(page), page.el('selected-note').hidden]).toEqual(['progress', '279\u00a0bytes', true]);
+    await doubleClick();
     await page.el('cancel-button').fire('click');
     await settle();
     expect([page.doc.getElementById('main').dataset.view, meta(page), page.el('selected-note').hidden, page.el('repick').getAttribute('aria-label'), page.el('remove-file').getAttribute('aria-label')])
@@ -750,7 +790,7 @@ describe('folders', () => {
     const page = await openFolders();
     await pick(page, photos());
     page.el('e2ee-toggle').checked = true; await page.el('e2ee-toggle').fire('change'); await settle();
-    expect(page.text('cli-upload-command')).toBe("fyl './photos' --encrypt");
+    expect(page.command('cli-upload-command')).toBe("fyl './photos' --encrypt");
     api.upload.mockImplementationOnce(async (_file, _options, _controller, _progress, resume, onSession) => {
       await onSession({ ...(resume || { uploadId: U, key: K, url: link }), e2eeKey: KEY, share: `${link}#${KEY}` } as Session);
       return { ...receipt(), name: 'photos.zip', url: link, mode: 'e2ee', e2eeKey: KEY };
@@ -803,7 +843,7 @@ describe('end-to-end encryption on the upload page', () => {
     expect(page.el('e2ee-option').hidden).toBe(false);
     await choose(page, file());
     await turnOn(page);
-    expect(page.text('cli-upload-command')).toBe("fyl './a.bin' --encrypt");
+    expect(page.command('cli-upload-command')).toBe("fyl './a.bin' --encrypt");
     let pending: unknown = null;
     api.upload.mockImplementationOnce(encrypting(records => {
       // Each part's MD5 goes into the pending upload's record before it is pinned (§8.2); the key never does.
@@ -893,7 +933,7 @@ describe('end-to-end encryption on the upload page', () => {
     expect([page.el('link-url').dataset.copy, page.el('keysplit').hidden, page.el('keywarn').hidden]).toEqual([plainLink, true, false]);
     expect(page.text('keywarn-text')).toMatch(/^This tab doesn’t have the key/);
     expect(page.el('copy-menu').innerHTML).not.toContain('data-menu-copy="key"');
-    expect(page.el('file-curl').innerHTML).toContain('fyl download');
+    expect(page.command('file-curl')).toContain('fyl download ');
   });
 
   it('resumes an encrypted upload with its key, asking for the link or key in a tab that doesn\'t have it', async () => {
@@ -1062,6 +1102,7 @@ describe('the link while the file uploads', () => {
     vi.stubGlobal('navigator', { locks, onLine: false });
     api.upload.mockImplementationOnce(started(() => { throw interrupted(); }));
     await page.el('create-button').fire('click');
+    await doubleClick();
     await page.el('cancel-button').fire('click');
     await settle();
     expect([page.doc.getElementById('main').dataset.view, local.getItem('fyl-upload')]).toEqual(['setup', null]);
@@ -1111,14 +1152,24 @@ describe('the link while the file uploads', () => {
     void page.el('create-button').fire('click');
     await settle();
     expect(page.doc.getElementById('main').dataset.view).toBe('progress');
+    // The second click of a double click on Upload lands on Cancel upload, which lies where Upload was: it does nothing.
+    await page.el('cancel-button').fire('click');
+    await settle();
+    expect([seen.signal?.aborted, page.doc.getElementById('main').dataset.view]).toEqual([false, 'progress']);
+    await doubleClick();
     await page.el('cancel-button').fire('click');
     await settle();
     expect([seen.signal?.aborted, page.doc.getElementById('main').dataset.view, page.el('chosen-file').hidden, page.button(), page.text('live-status')])
       .toEqual([true, 'setup', false, 'Upload and get link', 'Upload cancelled. Your file and options are kept.']);
     expect(local.getItem('fyl-upload')).toBeNull();
+    // The other way round, a double click on Cancel upload doesn't start the upload again.
+    await page.el('create-button').fire('click');
+    expect(api.upload).toHaveBeenCalledTimes(1);
+    await doubleClick();
     // A failure after the link was shown: Change options is the same button and leads back to the form too.
     api.upload.mockImplementationOnce(started(() => { throw fail(409, 'part_limit', 'This part has reached its retry limit.'); }));
     await page.el('create-button').fire('click');
+    await doubleClick();
     expect([page.el('lo').classList.contains('failed'), page.text('cancel-button')]).toEqual([true, 'Change options']);
     await page.el('cancel-button').fire('click');
     await settle();
@@ -1148,6 +1199,25 @@ describe('the link while the file uploads', () => {
     await page.el('copy-inline').fire('click');
     expect(writeText).toHaveBeenLastCalledWith(url);
     expect(writeText).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the whole link selected when copying fails, and leaves it alone while its field grows', async () => {
+    let refit = () => {}; // the field is fitted again when its size changes or a font arrives
+    const page = await openApp('', doc => { Object.assign(doc, { fonts: { addEventListener: (_type: string, listener: () => void) => { refit = listener; } } }); });
+    await choose(page, file());
+    api.upload.mockImplementationOnce(started(() => new Promise(() => {})));
+    void page.el('create-button').fire('click');
+    await settle();
+    const link = page.el('link-url'), select = vi.fn();
+    vi.stubGlobal('getSelection', () => ({ selectAllChildren: select }));
+    await page.el('copy-link').fire('click'); // no clipboard here, and execCommand refuses
+    expect(select).toHaveBeenCalledExactlyOnceWith(link);
+    const whole = link.innerHTML, written = vi.fn();
+    expect(whole).toContain('<span class="host">https://fyl.at/d/</span>');
+    // Writing the same markup again would drop the selection.
+    Object.defineProperty(link, 'innerHTML', { get: () => whole, set: value => { written(value); } });
+    refit();
+    expect(written).not.toHaveBeenCalled();
   });
 
   it('goes back to the form, with the reason, when the upload is refused before its link exists', async () => {
@@ -1204,7 +1274,7 @@ describe('the live command beside the form', () => {
     page.el('once-toggle').checked = true;
     await page.el('once-toggle').fire('change');
     expect(made.map(element => element.textContent)).toEqual(['', '--expires 7d', '', '--once']);
-    expect(page.text('cli-upload-command')).toBe("fyl './a.bin' --expires 7d --once");
+    expect(page.command('cli-upload-command')).toBe("fyl './a.bin' --expires 7d --once");
   });
 
   it('fades a flag in only the first time, so passing through 1 day or an unfinished value brings it back without a blink', async () => {
@@ -1214,13 +1284,13 @@ describe('the live command beside the form', () => {
     const made = track(page);
     // 1 day is the default, so the flag goes; coming back it is simply there.
     await expiry(page, '1', '1440');
-    expect(page.text('cli-upload-command')).toBe("fyl './a.bin'");
+    expect(page.command('cli-upload-command')).toBe("fyl './a.bin'");
     await expiry(page, '3', '1440');
     // The field cleared while typing a new value: the command keeps the default, then the flag returns as it went.
     await expiry(page, '', '60');
     await expiry(page, '4', '60');
     expect(made.filter(element => element.textContent).map(element => [element.textContent, element.className])).toEqual([['--expires 3d', 'flag'], ['--expires 4h', 'flag']]);
-    expect(page.text('cli-upload-command')).toBe("fyl './a.bin' --expires 4h");
+    expect(page.command('cli-upload-command')).toBe("fyl './a.bin' --expires 4h");
   });
 });
 
@@ -1241,11 +1311,11 @@ describe('the options under the form', () => {
     expect([sections(page), block(page), page.el('password-input').value]).toEqual([['password-wrap'], true, 'tide-lamp-fern-41']);
     await toggle(page, 'e2ee', true); await toggle(page, 'once', true);
     expect([sections(page), block(page)]).toEqual([['once-wrap', 'password-wrap', 'e2ee-wrap'], true]);
-    expect(page.text('cli-upload-command')).toBe('fyl ./archive.zip --once --password --encrypt');
+    expect(page.command('cli-upload-command')).toBe('fyl ./archive.zip --once --password --encrypt');
     await toggle(page, 'password', false); await toggle(page, 'once', false);
     expect([sections(page), block(page)]).toEqual([['e2ee-wrap'], true]);
     await toggle(page, 'e2ee', false);
-    expect([sections(page), block(page), page.text('cli-upload-command')]).toEqual([[], false, 'fyl ./archive.zip']);
+    expect([sections(page), block(page), page.command('cli-upload-command')]).toEqual([[], false, 'fyl ./archive.zip']);
   });
 
   it('hides the encryption toggle and its section without the Worker\'s switch, and never opens that section', async () => {
@@ -1253,7 +1323,7 @@ describe('the options under the form', () => {
     expect([page.el('e2ee-option').hidden, page.el('e2ee-wrap').hidden]).toEqual([true, true]);
     // The hidden toggle ticked (as a resumed encrypted upload does): its section and the block stay closed.
     await toggle(page, 'e2ee', true);
-    expect([sections(page), block(page), page.text('cli-upload-command')]).toEqual([[], false, 'fyl ./archive.zip']);
+    expect([sections(page), block(page), page.command('cli-upload-command')]).toEqual([[], false, 'fyl ./archive.zip']);
     await toggle(page, 'once', true);
     expect([sections(page), block(page)]).toEqual([['once-wrap'], true]);
     config = { maxFileBytes: 53687091200, e2ee: true };
@@ -1590,7 +1660,7 @@ describe('download page title', () => {
 describe('download page terminal command', () => {
   it('lets the link break at its separators and copies the command whole', async () => {
     const page = await openDownload({ state: 'protected', id: D, name: null, size: 2048, url: `https://fyl.at/d/${D}`, once: false, protected: true, now: NOW, expiresAt: NOW + DAY });
-    expect(page.el('curl-command').innerHTML).toBe(`curl -fOJ -u fyl &#39;https:/<wbr>/<wbr>fyl.<wbr>at/<wbr>d/<wbr>${D.slice(0, -7)}<span class="nowrap">${D.slice(-7)}&#39;</span>`);
+    expect(page.el('curl-command').innerHTML).toBe(`<span class="cmd">curl</span> <span class="flag">-fOJ</span> <span class="flag">-u</span> fyl <span class="str">&#39;https:/<wbr>/<wbr>fyl.<wbr>at/<wbr>d/<wbr>${D.slice(0, -7)}<span class="nowrap">${D.slice(-7)}&#39;</span></span>`);
     const writeText = vi.fn(async () => {});
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     await page.el('copy-command').fire('click');
@@ -1735,7 +1805,7 @@ describe('encrypted download page', () => {
     expect(page.text('after-text')).toBe('fyl.at can’t check encrypted files or who sent them. Only open files you expected.');
     // The form's address comes from the page (report.fyl.at/<lang>/); the script only adds the link without its key.
     expect(new URL(page.el('report-link').href).search).toBe('?' + new URLSearchParams({ link: `https://fyl.at/d/${D}` }));
-    expect(page.el('curl-command').innerHTML).toContain('fyl download');
+    expect(page.command('curl-command')).toContain('fyl download ');
     expect(page.text('curl-hint')).toBe('Needs the fyl tool, which decrypts and saves the file. curl would get only encrypted data.');
     expect(page.el('live-status').translate).toBe(false);
     // Nothing was asked of fyl.at: not the file, not even the info route.

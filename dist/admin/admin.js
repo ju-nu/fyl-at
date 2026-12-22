@@ -284,7 +284,7 @@
   };
   const main = $('content'), notice = $('notice'), status = $('status');
   const RANGES = ['1d', '7d', '30d', '90d'];
-  let range = RANGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : '7d', stats = null, ready = null, day = null, billBody = null, readyLoaded = false;
+  let range = RANGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : '7d', stats = null, ready = null, day = null, billBody = null, readyLoaded = false, statsLoaded = false;
   const billingTime = time => new Date(time).toISOString().slice(11, 16) + ' UTC';
 
   // One GET to the Worker: its status and JSON object. A redirect means Access wants a new sign-in (the session ended).
@@ -327,46 +327,54 @@
     const partial = index => points[index].t === stats?.partial;
     const values = points.map(point => Number(point[key]) || 0), max = Math.max(0, ...values), axis = ticks(max, bytes), top = axis[axis.length - 1];
     const format = bytes ? size : count, total = values.reduce((sum, value) => sum + value, 0);
-    const width = Math.max(260, Math.floor(plot.clientWidth)), height = 184, left = bytes ? 62 : 46, right = 6, above = 10, below = 26;
+    // Room for the longest tick; everything sits on whole pixels, so the square bars and hairlines stay crisp.
+    const tick = value => value === 0 ? '0' : format(value), left = Math.max(bytes ? 62 : 46, Math.ceil(Math.max(...axis.map(value => tick(value).length)) * 7.5) + 10);
+    const width = Math.max(260, Math.floor(plot.clientWidth)), height = 200, right = 6, above = 10, below = 30;
     const base = height - below, span = base - above, slot = (width - left - right) / Math.max(1, points.length);
-    const bar = Math.max(1, Math.min(24, slot - 2));
+    const bar = Math.max(1, Math.min(24, Math.floor(slot - 2)));
     const peak = values.findIndex((value, index) => value === max && !before(index));
     const name = index => label(points[index].t, hourly) + (partial(index) ? ' so far' : '');
-    const summary = points.length ? (bytes ? size(total) : count(total)) + ' ' + unit + ' in total' + (max > 0 ? ', most on ' + name(peak) + ' (' + format(max) + ')' : '') : 'no data';
+    const summary = points.length ? (bytes ? size(total) : count(total)) + ' ' + unit + ' in total' + (max > 0 ? ', most on ' + name(peak) + ' (' + format(max) + ')' : '') : statsLoaded ? 'no data' : 'loading…';
     const root = svg('svg', {viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', 'aria-label': title + ': ' + summary});
     for (const value of axis) {
-      const y = base - (top ? value / top : 0) * span;
-      root.append(svg('line', {class: 'grid', x1: left, x2: width - right, y1: y, y2: y}));
-      const text = svg('text', {class: 'axis', x: left - 8, y: y + 4, 'text-anchor': 'end'});
-      text.textContent = value === 0 ? '0' : bytes ? size(value) : count(value);
+      const y = Math.round(base - (top ? value / top : 0) * span);
+      if (value) root.append(svg('line', {class: 'grid', x1: left, x2: width - right, y1: y, y2: y}));
+      const text = svg('text', {class: 'axis', x: left - 10, y: y + 4.5, 'text-anchor': 'end'});
+      text.textContent = tick(value);
       root.append(text);
     }
     // The not-counted buckets share one band, named when it is wide enough.
     const gap = points.findIndex((_, index) => !before(index));
     if (gap > 0) {
-      root.append(svg('rect', {class: 'band', x: left, y: above, width: gap * slot, height: span}));
+      root.append(svg('rect', {class: 'band', x: left, y: above, width: Math.round(gap * slot), height: span}));
       if (gap * slot >= 96) {
-        const note = svg('text', {class: 'axis', x: left + gap * slot / 2, y: above + span / 2 + 4, 'text-anchor': 'middle'});
+        const note = svg('text', {class: 'axis', x: left + gap * slot / 2, y: above + span / 2 + 4.5, 'text-anchor': 'middle'});
         note.textContent = 'not counted yet';
         root.append(note);
       }
     }
+    // Square ends. The bucket still running is an outline of the same colour, so its form says it, not a shade; where a
+    // bar is too small to be hollow (90 days on a phone), the name and the table still say "so far".
     const bars = points.map((_, index) => {
-      const value = values[index], h = top ? Math.max(value > 0 ? 1 : 0, value / top * span) : 0, x = left + index * slot + (slot - bar) / 2, y = base - h, r = Math.min(4, bar / 2, h);
-      const path = svg('path', {class: partial(index) ? 'col part' : 'col', d: h ? `M${x},${base}V${y + r}Q${x},${y} ${x + r},${y}H${x + bar - r}Q${x + bar},${y} ${x + bar},${y + r}V${base}Z` : ''});
+      const value = values[index], h = top ? Math.max(value > 0 ? 1 : 0, Math.round(value / top * span)) : 0, x = Math.round(left + index * slot + (slot - bar) / 2);
+      const line = partial(index) && Math.min(bar, h) > 2 ? Math.min(bar, h) < 8 ? 1 : 2 : 0, inset = line / 2;
+      const path = svg('path', {class: line ? 'col part' : 'col', d: h ? `M${x + inset},${base - inset}V${base - h + inset}H${x + bar - inset}V${base - inset}Z` : ''});
+      if (line) path.setAttribute('stroke-width', String(line));
       root.append(path);
       return path;
     });
-    // Three dates under the axis (first, middle, last), anchored so none runs over the edge.
+    root.append(svg('line', {class: 'grid zero', x1: left, x2: width - right, y1: base, y2: base})); // over the band and the bars' feet
+    // Three dates under the axis (first, middle, last): under their bars where the slots are as wide as a date, else the
+    // outer two on the chart's edges, so none runs over.
     const marks = points.length > 2 ? [0, Math.floor((points.length - 1) / 2), points.length - 1] : points.map((_, index) => index);
     for (const index of marks) {
-      const anchor = index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle';
+      const anchor = slot >= 36 ? 'middle' : index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle';
       const x = anchor === 'start' ? left : anchor === 'end' ? width - right : left + (index + 0.5) * slot;
-      const text = svg('text', {class: 'axis', x, y: height - 6, 'text-anchor': anchor});
+      const text = svg('text', {class: 'axis', x, y: height - 8, 'text-anchor': anchor});
       text.textContent = label(points[index].t, hourly, true);
       root.append(text);
     }
-    const rest = summary[0].toUpperCase() + summary.slice(1) + '.';
+    const rest = summary[0].toUpperCase() + summary.slice(1) + (summary.endsWith('…') ? '' : '.');
     readout.textContent = rest;
     // Hovering anywhere over a day's column shows its value; the hit area is the whole column, not just the bar.
     const show = event => {
@@ -487,9 +495,12 @@
   // for a list without a base).
   function bar(name, n, share, scale, rest = false, detail = '') {
     const item = element('li', rest ? 'rest' : '');
-    // A long count ("300 · 18 % · 2 % of GB-days") may wrap in a narrow card, but only between its parts.
-    const parts = [count(n), share === null ? '' : share + ' %', detail].filter(Boolean).map(part => String(part).replace(/ /g, '\u00a0'));
-    item.append(element('span', 'bar-name', name), element('span', 'bar-n num', parts.join(' · ')));
+    // The count and its share, and what a row says besides ("2 % of GB-days") on a line of its own under them, so the
+    // name keeps its room.
+    const parts = [count(n), share === null ? '' : share + ' %'].filter(Boolean).map(part => String(part).replace(/ /g, '\u00a0'));
+    const figures = element('span', 'bar-n num', parts.join(' · '));
+    if (detail) figures.append(element('span', 'sr-only', ' · '), element('span', 'bar-detail', detail)); // the dot parts the two when read aloud or copied
+    item.append(element('span', 'bar-name', name), figures);
     item.querySelector('.bar-name').title = name;
     if (!rest) {
       const track = element('span', 'bar-track'), fill = element('span', 'bar-fill');
@@ -595,7 +606,7 @@
   function kpis() {
     const set = (key, value, note) => {
       document.querySelector(`[data-kpi="${key}"]`).textContent = value;
-      document.querySelector(`[data-note="${key}"]`).textContent = note || ' ';
+      document.querySelector(`[data-note="${key}"]`).textContent = (note || ' ').replace(/ %/g, '\u00a0%'); // a number and its % stay together
     };
     const values = tiles(stats, range);
     for (const key of ['pageViews', 'uploads', 'uploadBytes', 'downloads']) set(key, ...values[key]);
@@ -660,11 +671,11 @@
     const list = Array.isArray(days) ? days.filter(day => typeof day?.date === 'string' && Number.isFinite(day.bytes)) : [];
     if (!list.length) return [];
     const gb = bytes => full(Math.round(bytes / 1e8) / 10) + ' GB', max = Math.max(1, ...list.map(day => day.bytes)), last = list[list.length - 1];
-    const width = 240, height = 40, slot = width / Math.max(list.length, 14), bar = Math.max(2, slot - 2);
-    const root = svg('svg', {class: 'peaks', viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': 'R2 storage, daily peak: ' + list.map(day => label(day.date, false, true) + ' ' + gb(day.bytes)).join(', ')});
+    const slot = 10, bar = 8, width = Math.max(list.length, 14) * slot - (slot - bar), height = 48;
+    const root = svg('svg', {class: 'peaks', viewBox: `0 0 ${width} ${height}`, width, height, role: 'img', 'aria-label': 'R2 storage, daily peak: ' + list.map(day => label(day.date, false, true) + ' ' + gb(day.bytes)).join(', ')});
     list.forEach((day, index) => {
-      const h = Math.max(1, day.bytes / max * height);
-      root.append(svg('rect', {class: 'col', x: index * slot, y: height - h, width: bar, height: h, rx: 1.5}));
+      const h = Math.max(1, Math.round(day.bytes / max * height));
+      root.append(svg('rect', {class: 'col', x: index * slot, y: height - h, width: bar, height: h}));
     });
     const title = element('h3', 'peaks-title', 'R2 storage, daily peak');
     return [title, root, element('p', 'meta', label(last.date, false, true) + ': ' + gb(last.bytes) + ' · highest ' + gb(max))];
@@ -727,7 +738,7 @@
   }
 
   // ---------- The status strip: what needs the operator, before any traffic ----------
-  // When readiness has something to act on, its terminal windows (readiness, open reports) move up under the strip;
+  // When readiness has something to act on, its two panels (readiness, open reports) move up under the strip;
   // otherwise they stay below the billing panel.
   function strip() {
     const link = $('strip'), text = $('strip-text'), ops = $('ops');
@@ -758,6 +769,8 @@
     main.setAttribute('aria-busy', 'true');
     const answer = await get('/api/stats?range=' + wanted);
     if (ticket !== tickets.stats) return;
+    statsLoaded = true;
+    main.classList.remove('is-first');
     stats = answer.status === 200 && answer.body && Array.isArray(answer.body.series) && answer.body.range === wanted ? answer.body : null;
     if (wanted === '1d' && stats) { day = stats; strip(); }
     say(stats ? cutNotice(stats.truncated) : problem(answer, 'statistics'));
@@ -803,5 +816,6 @@
     if (now === width) return;
     width = now; cancelAnimationFrame(frame); frame = requestAnimationFrame(() => document.querySelectorAll('[data-chart]').forEach(chart));
   }).observe(document.querySelector('.charts'));
+  draw(); // every panel with its labels and a dash, so nothing jumps when the numbers come
   loadStats(); loadOperations(); loadBilling(); loadDay();
 })();

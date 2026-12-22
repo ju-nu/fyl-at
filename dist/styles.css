@@ -1,134 +1,117 @@
-/* fyl.at. One sans (IBM Plex Sans), one mono (JetBrains Mono) for links, commands, passwords, keys and IDs only.
-   Colours of fyl.at 2.2.0 on the redesigned layout: slate ink, a cobalt accent with its gradient (primary buttons, the
-   expiry pill, the wordmark, "now.") that also marks options that are on, green for "this link works now" (and the
-   dot on the drop-zone illustration that promises it), amber for "this file can run code", red for errors and
-   deletion, and a soft cobalt glow over a faint grid behind every page. Every terminal (the companion, the CLI dialog,
-   the recipient's "Download in a terminal") is an always-dark window, like a real terminal. See DESIGN.md.
-   Signature: the lifetime line. It is the upload's progress, turns green at the ready beat, then shows the time left
-   on the receipt, in recent uploads and on the recipient's page. A closed link shows it dashed.
-   Motion: every duration is a token times --slow. Reduced motion is the @media block at the end.
+/* fyl.at, a YUTT project: the fyl UI in the YUTT corporate identity (Brand Guide 1.3.2).
+   Archivo for everything, JetBrains Mono for overlines, links, commands, keys and measures. Radius 0, no shadows, no
+   gradients, no dashed lines; layers come from a change of surface and hairlines.
+   "Verbindung" (guide 09.5, hero B): one 2 px line leaves the headline, meets the one Dunkles Blaugruen field
+   (the head of the terminal companion, on the download page the head of the card) and goes on inside it as the one
+   Gruengelb Balken, half the field wide. The field stays low, so the upload is what the eye meets first; everything else
+   is light and quiet. A link that closed shows the same scene with the Balken cut (.cut). Layout: 12 columns, 24 px
+   gutter, 7 for the tool, 5 for the field.
    CSP style-src 'self': no inline styles anywhere; dynamic values go through the CSSOM (--v on bars, the expiry pill).
    The download page adds download.css. */
 
-@font-face{font-family:Plex;src:url('fonts/plex-sans-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Plex;src:url('fonts/plex-sans-600.woff2') format('woff2');font-weight:500 600;font-display:swap}
-@font-face{font-family:Plex;src:url('fonts/plex-sans-700.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:JBMono;src:url('fonts/jetbrains-mono-400.woff2') format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:Archivo;src:url('fonts/archivo-400-800.woff2') format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:JBMono;src:url('fonts/jetbrains-mono-400-500.woff2') format('woff2');font-weight:400 500;font-display:swap}
 
-/* ---------- Tokens: light on :root, dark when pinned, dark again from the system unless light is pinned ---------- */
+/* ---------- Tokens: light on :root, dark when pinned, dark again from the system unless light is pinned ----------
+   The palette of the YUTT CI 1.3.2 in its modes "Hell" and "Dunkel", mapped onto fyl's components; no other colours.
+   --cell (drop zone, chosen file, the link object) is a tone step in light; in dark its hairline draws it, so the one
+   field in Dunkles Blaugruen is the brand's. What can be chosen (expiry, options) stands on the surface behind a line of
+   its own (--choice-line); a button that is off is a flat tone without one (--closed), so the two never look alike. */
 :root{
   color-scheme:light;
-  --bg:#f5f7fb;--surface:#ffffff;--surface-top:#ffffff;--surface-bottom:#fbfcfe;--well:#f2f5fa;--well-2:#e7ecf4;--btn-2:#ffffff;
-  --line-faint:#eef2f6;--line:#e3e8ef;--line-2:#d5dce6;--line-3:#a9b3c4;--field-line:#7d8aa0;
-  --ink:#0f172a;--ink-2:#334155;--ink-3:#4b5870;
-  --accent:#2f5ee8;--accent-bright:#3f6ef5;--accent-ink:#2851d6;--accent-wash:#eef2fe;--on-accent:#ffffff;--violet:#6d4cf5;
-  --accent-glow:rgb(47 94 232 / .45);--accent-soft:rgb(63 110 245 / .07);
-  --bar:#2f5ee8;--track:#e2e7f0;--life:#15803d;--stall:#64748b;
-  --ok:#15803d;--ok-wash:#edf8f1;--ok-line:#addfc0;--ok-bar:#15803d;
-  --warn:#d97706;--warn-wash:#fffaf0;--warn-line:#f5d49b;
-  --danger:#dc2626;--danger-bg:#dc2626;--danger-hover:#b91c1c;--danger-wash:#fff5f5;--danger-soft:#b83238;--danger-strong:#c81e1e;--danger-line:#f4bebe;--danger-line-2:#ee9292;
-  --disabled-bg:#ecf1fe;--disabled-ink:#4b5a75;
-  --toast-bg:#0f1a2c;--toast-ink:#f1f5fb;--toast-line:#0f1a2c;--toast-action:#9db9ff;
-  --scrim:rgb(15 23 42 / .35);
-  --shadow-pop:0 1px 2px rgb(15 23 42 / .06),0 10px 28px -8px rgb(15 23 42 / .18);
-  --menu:var(--surface);--menu-line:var(--line);--menu-hover:var(--well);
-  --shadow-dialog:0 2px 6px rgb(15 23 42 / .06),0 40px 90px -24px rgb(15 23 42 / .3);
-  --shadow-card:0 40px 80px -40px rgb(15 23 42 / .14),0 0 0 1px var(--accent-soft),0 0 80px -30px var(--accent-glow);
-  --sel:#c5d4fc;
-  --glow-a:rgb(63 110 245 / .14);--glow-b:rgb(34 197 94 / .06);--grid:rgb(15 23 42 / .045);
-  --art-back:#e6ecf7;--art-back-line:#c9d5ea;--art-sheet:#ffffff;--art-fold:#e7eefc;--art-edge:#93a6c8;--art-lines:#c1cee6;
+  --bg:#FCFCFB;--surface:#FFFFFF;--well:#EDF0EE;--well-2:#D3D9D6;--cell:#EDF0EE;--cell-line:#EDF0EE;--choice-line:#5D6561;--btn-2:#FFFFFF;
+  --line:#D3D9D6;--line-faint:#EDF0EE;--line-3:#9DA5A1;--field-line:#121A17;
+  --ink:#121A17;--ink-2:#434A47;--ink-3:#5D6561;
+  --accent:#013F32;--accent-ink:#013F32;--accent-wash:#DCEDEC;--accent-hover:#002A21;--accent-split:#3A6B5D;--on-accent:#FFFFFF;
+  --bar:#013F32;--track:#D3D9D6;--stall:#5D6561;
+  --ok:#286E22;--ok-wash:#E3F2DA;--warn:#985300;--warn-wash:#FCEBD0;
+  --danger:#C42B1C;--danger-wash:#FBE3DF;--danger-ground:transparent;
+  --closed:#EDF0EE;--closed-2:#D3D9D6;
+  --toast-bg:#121A17;--toast-ink:#FCFCFB;--toast-line:#121A17;--toast-action:#7ED3B7;
+  --menu:#FFFFFF;--menu-line:#121A17;--menu-hover:#EDF0EE;--modal-line:#FFFFFF;
+  --scrim:rgb(18 26 23 / .6);--sel:#DCEDEC;
+  --art-sheet:#FFFFFF;--art-edge:#121A17;--art-node:#013F32;--art-glyph:#FFFFFF;
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#070b14;--surface:#101a2e;--surface-top:#131c32;--surface-bottom:#0d1424;--well:#0b1222;--well-2:#1b2539;--btn-2:#1b2539;
-  --line-faint:#1a2335;--line:#222d41;--line-2:#303b4f;--line-3:#4b576c;--field-line:#6b7a93;
-  --ink:#f1f5fb;--ink-2:#cbd5e1;--ink-3:#9aa8bd;
-  --accent:#2f5ee8;--accent-bright:#5b8cff;--accent-ink:#9db9ff;--accent-wash:#192847;--on-accent:#ffffff;--violet:#7c5cff;
-  --accent-glow:rgb(63 110 245 / .9);--accent-soft:rgb(63 110 245 / .1);
-  --bar:#5b8cff;--track:#1e2940;--life:#4ade80;--stall:#8090a8;
-  --ok:#4ade80;--ok-wash:#0e2729;--ok-line:#1e4f3e;--ok-bar:#4ade80;
-  --warn:#fbbf24;--warn-wash:#261f10;--warn-line:#5a4520;
-  --danger:#f87171;--danger-bg:#dc2626;--danger-hover:#b91c1c;--danger-wash:#2a1520;--danger-soft:#e07f84;--danger-strong:#f87171;--danger-line:#583645;--danger-line-2:#864652;
-  --disabled-bg:#18274e;--disabled-ink:#a3b1c6;
-  --toast-bg:#0f1a2c;--toast-ink:#f1f5fb;--toast-line:#24304a;--toast-action:#9db9ff;
-  --scrim:rgb(3 6 12 / .72);
-  --shadow-pop:0 0 0 1px rgb(0 0 0 / .5),inset 0 1px 0 rgb(255 255 255 / .06),0 2px 4px rgb(0 0 0 / .45),0 16px 40px -8px rgb(0 0 0 / .75);
-  --menu:#1c2740;--menu-line:#3d4a62;--menu-hover:#26324d;
-  --shadow-dialog:0 40px 100px -20px rgb(0 0 0 / .7);
-  --shadow-card:0 40px 80px -40px rgb(0 0 0 / .7),0 0 0 1px var(--accent-soft),0 0 80px -30px var(--accent-glow);
-  --sel:#343f5b;
-  --glow-a:rgb(63 110 245 / .28);--glow-b:rgb(34 197 94 / .07);--grid:rgb(148 163 184 / .05);
-  --art-back:#1b2742;--art-back-line:#2c3b5c;--art-sheet:#22304f;--art-fold:#2c3d63;--art-edge:#4b6190;--art-lines:#3d5280;
+  --bg:#001B14;--surface:#001B14;--well:#013F32;--well-2:#0E4C3E;--cell:transparent;--cell-line:#3A6B5D;--choice-line:#A9C9BE;--btn-2:transparent;
+  --line:#0E4C3E;--line-faint:#0E4C3E;--line-3:#A9C9BE;--field-line:#A9C9BE;
+  --ink:#FCFCFB;--ink-2:#A9C9BE;--ink-3:#A9C9BE;
+  --accent:#7ED3B7;--accent-ink:#7ED3B7;--accent-wash:#0E4C3E;--accent-hover:#DCEDEC;--accent-split:#3A6B5D;--on-accent:#121A17;
+  --bar:#7ED3B7;--track:#3A6B5D;--stall:#A9C9BE;
+  --ok:#4CC985;--ok-wash:#262A28;--warn:#F5A524;--warn-wash:#262A28;
+  --danger:#FF6B5E;--danger-wash:#262A28;--danger-ground:#262A28;
+  --closed:#262A28;--closed-2:#262A28;
+  --toast-bg:#121A17;--toast-ink:#FCFCFB;--toast-line:#434A47;--toast-action:#7ED3B7;
+  --menu:#013F32;--menu-line:#A9C9BE;--menu-hover:#0E4C3E;--modal-line:#3A6B5D;
+  --scrim:rgb(18 26 23 / .6);--sel:#3A6B5D;
+  --art-sheet:#001B14;--art-edge:#A9C9BE;--art-node:#7ED3B7;--art-glyph:#121A17;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    color-scheme:dark;
-    --bg:#070b14;--surface:#101a2e;--surface-top:#131c32;--surface-bottom:#0d1424;--well:#0b1222;--well-2:#1b2539;--btn-2:#1b2539;
-    --line-faint:#1a2335;--line:#222d41;--line-2:#303b4f;--line-3:#4b576c;--field-line:#6b7a93;
-    --ink:#f1f5fb;--ink-2:#cbd5e1;--ink-3:#9aa8bd;
-    --accent:#2f5ee8;--accent-bright:#5b8cff;--accent-ink:#9db9ff;--accent-wash:#192847;--on-accent:#ffffff;--violet:#7c5cff;
-    --accent-glow:rgb(63 110 245 / .9);--accent-soft:rgb(63 110 245 / .1);
-    --bar:#5b8cff;--track:#1e2940;--life:#4ade80;--stall:#8090a8;
-    --ok:#4ade80;--ok-wash:#0e2729;--ok-line:#1e4f3e;--ok-bar:#4ade80;
-    --warn:#fbbf24;--warn-wash:#261f10;--warn-line:#5a4520;
-    --danger:#f87171;--danger-bg:#dc2626;--danger-hover:#b91c1c;--danger-wash:#2a1520;--danger-soft:#e07f84;--danger-strong:#f87171;--danger-line:#583645;--danger-line-2:#864652;
-    --disabled-bg:#18274e;--disabled-ink:#a3b1c6;
-    --toast-bg:#0f1a2c;--toast-ink:#f1f5fb;--toast-line:#24304a;--toast-action:#9db9ff;
-    --scrim:rgb(3 6 12 / .72);
-    --shadow-pop:0 0 0 1px rgb(0 0 0 / .5),inset 0 1px 0 rgb(255 255 255 / .06),0 2px 4px rgb(0 0 0 / .45),0 16px 40px -8px rgb(0 0 0 / .75);
-  --menu:#1c2740;--menu-line:#3d4a62;--menu-hover:#26324d;
-    --shadow-dialog:0 40px 100px -20px rgb(0 0 0 / .7);
-    --shadow-card:0 40px 80px -40px rgb(0 0 0 / .7),0 0 0 1px var(--accent-soft),0 0 80px -30px var(--accent-glow);
-    --sel:#343f5b;
-    --glow-a:rgb(63 110 245 / .28);--glow-b:rgb(34 197 94 / .07);--grid:rgb(148 163 184 / .05);
-    --art-back:#1b2742;--art-back-line:#2c3b5c;--art-sheet:#22304f;--art-fold:#2c3d63;--art-edge:#4b6190;--art-lines:#3d5280;
+  color-scheme:dark;
+  --bg:#001B14;--surface:#001B14;--well:#013F32;--well-2:#0E4C3E;--cell:transparent;--cell-line:#3A6B5D;--choice-line:#A9C9BE;--btn-2:transparent;
+  --line:#0E4C3E;--line-faint:#0E4C3E;--line-3:#A9C9BE;--field-line:#A9C9BE;
+  --ink:#FCFCFB;--ink-2:#A9C9BE;--ink-3:#A9C9BE;
+  --accent:#7ED3B7;--accent-ink:#7ED3B7;--accent-wash:#0E4C3E;--accent-hover:#DCEDEC;--accent-split:#3A6B5D;--on-accent:#121A17;
+  --bar:#7ED3B7;--track:#3A6B5D;--stall:#A9C9BE;
+  --ok:#4CC985;--ok-wash:#262A28;--warn:#F5A524;--warn-wash:#262A28;
+  --danger:#FF6B5E;--danger-wash:#262A28;--danger-ground:#262A28;
+  --closed:#262A28;--closed-2:#262A28;
+  --toast-bg:#121A17;--toast-ink:#FCFCFB;--toast-line:#434A47;--toast-action:#7ED3B7;
+  --menu:#013F32;--menu-line:#A9C9BE;--menu-hover:#0E4C3E;--modal-line:#3A6B5D;
+  --scrim:rgb(18 26 23 / .6);--sel:#3A6B5D;
+  --art-sheet:#001B14;--art-edge:#A9C9BE;--art-node:#7ED3B7;--art-glyph:#121A17;
   }
 }
-/* The primary fill: the cobalt gradient of 2.2.0, light at the top. #3f6ef5 alone holds white at 4.41 : 1, so the
-   gradient reaches #2f5ee8 (5.40 : 1) at 62 % of the height: under the label it never drops below 4.76 : 1. */
+/* The brand field, mode "Marke": the same in light and dark. --signal is the one accent, only ever on --field. */
+:root{--field:#013F32;--field-2:#0E4C3E;--field-rule:#3A6B5D;--field-ink:#FCFCFB;--field-ink-2:#A9C9BE;--field-flag:#7ED3B7;--signal:#E7FE25}
+/* A command line: terminal-dark in both themes. */
+:root{--cmd:#121A17;--cmd-ink:#FCFCFB;--cmd-2:#9DA5A1;--cmd-str:#D3D9D6;--cmd-flag:#7ED3B7;--cmd-rule:#434A47;--cmd-hover:#262A28}
+:root[data-theme="dark"]{--cmd:#013F32;--cmd-2:#A9C9BE;--cmd-str:#DCEDEC;--cmd-rule:#3A6B5D;--cmd-hover:#0E4C3E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cmd:#013F32;--cmd-2:#A9C9BE;--cmd-str:#DCEDEC;--cmd-rule:#3A6B5D;--cmd-hover:#0E4C3E}}
 :root{
-  --accent-fill:linear-gradient(180deg,#3f6ef5,#2f5ee8 62%);
-  --accent-fill-hover:linear-gradient(180deg,#3567f0,#2552d6 62%);
-  --brand-fill:linear-gradient(140deg,#5b8cff,#3f6ef5);
-}
-:root{
-  --sans:Plex,system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:JBMono,ui-monospace,SFMono-Regular,Menlo,monospace;
-  --t-xs:13px;--t-meta:14px;--t-small:14px;--t-ui:15px;--t-lead:16px;--t-intro:18px;--t-promise:20px;--t-h:22px;--t-form:26px;--t-page:32px;--t-title-sm:36px;--t-title:44px;
-  --r-panel:18px;--r-well:12px;--r-ctl:10px;
-  --line-w:4px;--line-w-list:3px;
+  --sans:Archivo,'Helvetica Neue',Arial,sans-serif;
+  --mono:JBMono,ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  /* The guide's type scale (12 13 14 15 16 18 24 28 40 56 80); 24 and 80 are set where they are used. */
+  --t-over:12px;--t-meta:13px;--t-mono:14px;--t-small:15px;--t-ui:16px;--t-intro:18px;--t-h:28px;--t-page:40px;--t-title:56px;
+  --line-w:4px;
+  /* Seven and five of twelve columns with 24 px gutters. */
+  --col-7:calc(58.3333% - 10px);--col-5:calc(41.6667% - 14px);
+  /* Motion: one curve, 100, 200 or 300 ms (guide 07.5). */
   --slow:1;
-  --ease-out:cubic-bezier(.23,1,.32,1);
-  --ease-drawer:cubic-bezier(.32,.72,0,1);
-  --d-press:calc(160ms * var(--slow));
-  --d-hover:calc(150ms * var(--slow));
-  --d-swap:calc(150ms * var(--slow));
+  --ease-out:cubic-bezier(.2,0,0,1);
+  --d-hover:calc(100ms * var(--slow));
+  --d-swap:calc(100ms * var(--slow));
+  --d-fill:calc(100ms * var(--slow));
   --d-base:calc(200ms * var(--slow));
-  --d-slide:calc(220ms * var(--slow));
-  --d-reveal:calc(280ms * var(--slow));
-  --d-close:calc(180ms * var(--slow));
-  --d-morph:calc(280ms * var(--slow));
-  --d-sheet:calc(320ms * var(--slow));
-  --d-fill:calc(150ms * var(--slow));
+  --d-close:calc(200ms * var(--slow));
+  --d-slide:calc(300ms * var(--slow));
+  --d-reveal:calc(300ms * var(--slow));
+  --d-morph:calc(300ms * var(--slow));
+  --d-sheet:calc(300ms * var(--slow));
+  /* The error shape (a square with a cross) for text the scripts write: form carries the meaning before colour. */
+  --ico-error:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 2h16v16H2zM7 5.7l6 8.6M13 5.7l-6 8.6'/%3E%3C/svg%3E");
   interpolate-size:allow-keywords;
   font-family:var(--sans);font-size:var(--t-ui);line-height:1.5;color:var(--ink);background:var(--bg);
   font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;
   scrollbar-color:var(--line-3) transparent;
+  /* Archivo's word space is narrow (.21 em): at 13 to 16 px, rounded to whole pixels, words ran together. */
+  word-spacing:1px;
+  /* So do its kerning pairs: "now." closed the gap before the full stop, "Link oder" the one between the words. Only
+     headings, large enough for them, are kerned. */
+  font-kerning:none;
 }
 
 /* ---------- Base ---------- */
 *,*::before,*::after{box-sizing:border-box}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(--ink);isolation:isolate}
-/* The 2.2.0 backdrop: a soft cobalt glow at the top right, a faint green one on the left, and a 56 px grid that fades
-   out towards the bottom. Decorative: fixed behind the page, never in the way of a pointer. */
-body::before,body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none}
-body::before{background:radial-gradient(900px 520px at 78% -8%,var(--glow-a),transparent 62%),radial-gradient(700px 480px at -10% 30%,var(--glow-b),transparent 60%)}
-body::after{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:56px 56px;
-  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%)}
-h1,h2,h3,h4,p,ol,ul,dl,dd,figure{margin:0}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}
 ol,ul{padding:0}
-button,input,select,textarea{font:inherit;color:inherit}
+button,input,select,textarea{border-radius:0;font:inherit;color:inherit;word-spacing:inherit}
+code,.mono,.code,.out,.cli-comment,.url-row,.value,.val,.menu-item .v{word-spacing:0}
+code{font-family:var(--mono);font-variant-ligatures:none}
 button{cursor:pointer;background:none;border:0;padding:0}
 button:disabled{cursor:not-allowed}
 button,a,label,input,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -136,133 +119,147 @@ a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 input,textarea{caret-color:var(--accent)}
 ::selection{background:var(--sel);color:var(--ink)}
 :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
-.btn-primary:focus-visible,.btn-danger:focus-visible{outline-offset:3px}
 h1:focus,h2:focus,h3:focus{outline:none}
+h1,h2{font-kerning:auto}
 [hidden]{display:none!important}
 .theme-change *,.theme-change *::before,.theme-change *::after{transition:none!important}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .icons{position:absolute;width:0;height:0;overflow:hidden}
-.i{display:inline-block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.i-sm{width:16px;height:16px}
+/* Icons: 2 px at every size (the 24 px drawings scale, so the stroke is set against the scale). */
+.i{display:inline-block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:butt;stroke-linejoin:miter;vertical-align:middle}
+.i-sm{width:16px;height:16px;stroke-width:3}
 .num{font-variant-numeric:tabular-nums}
-.mono{font-family:var(--mono);font-variant-ligatures:none}
+.mono{font-family:var(--mono);font-variant-ligatures:none;font-size:var(--t-mono)}
 .minw0{min-width:0}
 .nowrap{white-space:nowrap}
-.skip{position:fixed;top:12px;left:12px;z-index:50;padding:12px 16px;border-radius:var(--r-ctl);background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none;transform:translateY(-200%)}
+.skip{position:fixed;top:12px;left:12px;z-index:50;padding:12px 16px;background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none;transform:translateY(-200%)}
 .skip:focus{transform:none}
+.skip:not(:focus){clip-path:inset(50%)}
 .meta{font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
 .err-text{color:var(--danger)}
 .touch-only{display:none}
 @media (hover:none) and (pointer:coarse){.touch-only{display:inline}.fine-only{display:none}}
 
 /* ---------- Shell: header, footer (the footer stays at the bottom of short pages) ---------- */
-.shell{display:flex;flex-direction:column;width:min(100% - 64px,1040px);min-height:100vh;min-height:100svh;margin-inline:auto}
+.shell{display:flex;flex-direction:column;width:min(100% - 64px,1152px);min-height:100vh;min-height:100svh;margin-inline:auto}
 .shell>main{flex:1}
 .site-header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:72px}
-.wordmark{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding-right:6px;text-decoration:none;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1}
-.wordmark-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--brand-fill);color:#fff;box-shadow:0 6px 18px -6px rgb(91 140 255 / .7),inset 0 1px 0 rgb(255 255 255 / .25)}
-.wordmark-mark svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.wordmark-mark .fill{fill:currentColor;stroke:none}
-.wordmark .dot{color:var(--accent-bright)}
-.header-nav{display:flex;align-items:center;gap:4px}
-.site-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;padding:20px 0 28px;border-top:1px solid var(--line);font-size:var(--t-meta);color:var(--ink-3)}
-.site-footer nav{display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap}
-.site-footer a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:var(--ink-2);text-decoration:none}
-.site-footer a[aria-current="page"]{color:var(--ink);font-weight:500}
+.wordmark{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding-right:6px;text-decoration:none;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1}
+/* The favicon's drawing on its own 32 px grid, so the header, the tab and the link preview show the same mark. */
+.wordmark-mark{width:32px;height:32px;background:var(--accent);color:var(--on-accent)}
+.wordmark-mark svg{display:block;fill:currentColor}
+/* The last item's ink, not its 44 px target, ends on the margin line. */
+.header-nav{display:flex;align-items:center;gap:8px;margin-right:-12px}
+/* What fyl.at is on the left, its links on the right, ending on the margin line like the header's on every page, and under
+   both the sender, bottom left (guide 02.7). The original YUTT wordmark (01_logo, never re-set
+   in a font), one colour, 138 px wide, so its stroke S is the 8 px of the Balken; 3S = 24 px clear. */
+.site-footer{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:start;gap:40px 24px;padding:24px 0 48px;border-top:1px solid var(--line);font-size:var(--t-meta);line-height:20px;color:var(--ink-3)}
+.site-footer nav{display:flex;align-items:center;gap:0 20px;flex-wrap:wrap}
+.site-footer a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-2);text-decoration:none}
+.site-footer a[aria-current="page"]{color:var(--ink);font-weight:600}
 @media (hover:hover) and (pointer:fine){.site-footer a:hover{color:var(--ink);text-decoration:underline}}
+.footer-brand{line-height:44px}
 .footer-brand b{color:var(--ink);font-weight:600}
+.site-footer .yutt{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:flex-end;gap:32px;color:var(--ink-2)}
+.yutt svg{flex:none;display:block;width:138px;height:auto;color:var(--ink)}
+.yutt span{margin-bottom:-5px;font-size:var(--t-small);line-height:24px}
 
 /* ---------- Buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:var(--r-ctl);font-size:var(--t-ui);font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;user-select:none;
-  transition:background-color var(--d-hover) ease,border-color var(--d-hover) ease,color var(--d-hover) ease,transform var(--d-press) var(--ease-out)}
-.btn:active:not(:disabled){transform:scale(.97)}
-.btn .i{width:18px;height:18px}
-.btn-primary{background:var(--accent-fill);color:var(--on-accent);box-shadow:0 8px 24px -10px var(--accent-glow),inset 0 1px 0 rgb(255 255 255 / .2)}
-.btn-primary:disabled{background:var(--disabled-bg);color:var(--disabled-ink);box-shadow:none}
-.btn-secondary{background:var(--btn-2);border-color:var(--line-2);color:var(--ink)}
-.btn-secondary:disabled{color:var(--disabled-ink)}
-.btn-quiet{padding:0 10px;color:var(--ink-2);font-weight:500}
-.btn-link{min-height:44px;padding:0 4px;color:var(--accent-ink);font-weight:500}
-.btn-danger{background:var(--danger-bg);color:#fff}
-.btn-danger-quiet{padding:0 10px;color:var(--danger);font-weight:500}
-/* Cancel upload: a way out, not a call to action. Muted red text in a faint red outline at rest (5.9 : 1 light, 6.1 : 1
-   dark), the full red on a red wash with a stronger outline on hover. It turns back into a quiet button for "Change
-   options" after a failed upload. */
-.btn-cancel{padding:0 14px;color:var(--danger-soft);border-color:var(--danger-line)}
-.btn-cancel:active:not(:disabled){color:var(--danger-strong);background:var(--danger-wash);border-color:var(--danger-line-2)}
-.btn-icon{width:44px;padding:0;color:var(--ink-2)}
-.btn-lg{width:100%;min-height:52px;font-size:var(--t-lead);border-radius:var(--r-well)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid transparent;font-size:var(--t-ui);font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;user-select:none;
+  transition:background-color var(--d-hover) var(--ease-out),border-color var(--d-hover) var(--ease-out),color var(--d-hover) var(--ease-out)}
+.btn .i{width:20px;height:20px;stroke-width:2.4}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-primary:disabled{background:var(--closed);color:var(--ink-3)}
+.btn-secondary{padding:0 22px;background:var(--btn-2);border:2px solid var(--field-line);color:var(--ink)}
+.btn-secondary:disabled{color:var(--ink-3)}
+.btn-quiet{min-height:44px;padding:0 12px;color:var(--ink-2);font-weight:600}
+.btn-link{min-height:44px;padding:0 4px;color:var(--accent-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.btn-danger{background:var(--danger);color:var(--on-accent)}
+.btn-danger-quiet{padding:0 16px;background:var(--danger-ground);color:var(--danger);font-weight:600}
+/* Cancel upload: a way out, not a call to action. Red words on the quiet tone the closed states use, on the error tone
+   under the pointer. After a failed upload it turns into "Change options", a quiet button whose words, not its box, start
+   on the content edge. */
+.cancel-row .btn:not(.btn-cancel){margin-left:-12px}
+.btn-cancel{min-height:48px;padding:0 24px;background:var(--closed);color:var(--danger)}
+.btn-cancel:active:not(:disabled){background:var(--danger-wash)}
+.btn-icon{width:44px;min-height:44px;padding:0;color:var(--ink-2)}
+.btn-lg{width:100%;min-height:56px;padding:0 8px;text-align:center;white-space:normal;text-wrap:balance}
 .btn-block{width:100%}
 @media (hover:hover) and (pointer:fine){
-  .btn-primary:hover:not(:disabled){background:var(--accent-fill-hover)}
-  .btn-secondary:hover:not(:disabled){border-color:var(--line-3)}
+  .btn-primary:hover:not(:disabled){background:var(--accent-hover)}
+  .btn-secondary:hover:not(:disabled){background:var(--well)}
   .btn-quiet:hover,.btn-icon:hover{color:var(--ink);background:var(--well)}
   .btn-link:hover{color:var(--ink)}
-  .btn-danger:hover{background:var(--danger-hover)}
-  .btn-danger-quiet:hover{background:var(--well)}
-  .btn-cancel:hover:not(:disabled){color:var(--danger-strong);background:var(--danger-wash);border-color:var(--danger-line-2)}
+  .btn-danger:hover{background:var(--ink)}
+  .btn-danger-quiet:hover{background:var(--danger-wash)}
+  .btn-cancel:hover:not(:disabled){background:var(--danger-wash);color:var(--danger)}
 }
 /* Two labels or icons in one grid cell: the width stays the larger of the two, so a swap never moves the layout. The
    hidden one is visibility:hidden once it has faded, so screen readers and accessible names only get the shown one. */
 .swap{display:inline-grid;align-items:center;justify-items:center}
 .swap-start{justify-items:start}
-.swap>*{grid-area:1/1;transition:opacity var(--d-swap) var(--ease-out),filter var(--d-swap) var(--ease-out),transform var(--d-swap) var(--ease-out),visibility 0s}
-.swap>[data-off]{opacity:0;filter:blur(2px);transform:translateY(3px);pointer-events:none;visibility:hidden;transition-delay:0s,0s,0s,var(--d-swap)}
-.swap-ico>[data-off]{transform:scale(.85)}
-/* A split button: pressing the action half scales the pair together (the halves never come apart); pressing the arrow
-   presses only the arrow, its half darkens and its icon shrinks, the action stays still. Either half under the pointer
-   takes the hover fill. Focus rings stay keyboard-only (:focus-visible). */
-.split{display:flex;min-width:0;border-radius:var(--r-ctl);transition:transform var(--d-press) var(--ease-out)}
-.split:has(>.btn:first-child:active:not(:disabled)){transform:scale(.97)}
-.split>.btn:active:not(:disabled){transform:none}
-.split>.btn-primary:active:not(:disabled){background:var(--accent-fill-hover)}
-.split>.btn:first-child{flex:1;border-radius:var(--r-ctl) 0 0 var(--r-ctl)}
-.split>.btn-chev{width:44px;padding:0;border-radius:0 var(--r-ctl) var(--r-ctl) 0;border-left:1px solid rgb(255 255 255 / .28)}
-.split>.btn-chev .i{transition:transform var(--d-base) var(--ease-out),scale var(--d-press) var(--ease-out)}
-.split>.btn-chev:active:not(:disabled) .i{scale:.86}
-.split>.btn-chev[aria-expanded="true"] .i{transform:rotate(180deg)}
+.swap>*{grid-area:1/1;transition:opacity var(--d-swap) var(--ease-out),transform var(--d-swap) var(--ease-out),visibility 0s}
+.swap>[data-off]{opacity:0;transform:translateY(8px);pointer-events:none;visibility:hidden;transition-delay:0s,0s,0s,var(--d-swap)}
+.swap-ico>[data-off]{transform:none}
+/* A split button: either half darkens under the pointer and while pressed. */
+.split{display:flex;min-width:0}
+.split>.btn-primary:active:not(:disabled){background:var(--accent-hover)}
+.split>.btn:first-child{flex:1}
+.split>.btn-chev{width:48px;padding:0;border-left:1px solid var(--accent-split)}
+.split>.btn-chev[aria-expanded="true"] .i{transform:scaleY(-1)}
 
-/* ---------- Home: the tool first, recent uploads directly under it, the terminal beside (desktop) or after ---------- */
-.home{display:grid;grid-template-columns:minmax(0,600px) minmax(0,340px);grid-template-rows:auto auto 1fr;grid-template-areas:"intro ." "tool side" "recent side";column-gap:56px;justify-content:space-between;padding:20px 0 72px}
-.intro{grid-area:intro;margin-bottom:24px}
-.intro h1{font-size:var(--t-title);font-weight:700;line-height:1.05;letter-spacing:-.03em}
-.intro h1 .now{background:linear-gradient(100deg,var(--accent-ink) 0%,var(--accent-bright) 55%,var(--violet) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-@media (forced-colors:active){.intro h1 .now{background:none;color:inherit}}
-.intro p{margin-top:12px;font-size:var(--t-promise);line-height:30px;color:var(--ink-2);max-width:36em;text-wrap:pretty}
+/* ---------- Home: the tool first, recent uploads directly under it, the field beside (desktop) or after ----------
+   The line. --h is the headline's size, --lh its line height, --y the line's middle between the two headline lines,
+   measured from the headline's top: under the y of "Fyl", over the x-height of "now.". The field starts 82 px above it, so
+   the Balken inside always sits at the same height under the field's title, whatever the headline's size. */
+.home{--h:56px;--lh:64px;--y:72px;--now:200px;display:grid;grid-template-columns:var(--col-7) minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"intro side" "tool side" "recent side";column-gap:24px;padding:24px 0 96px}
+.intro{grid-area:intro;position:relative;display:grid;grid-template-columns:var(--now) minmax(0,1fr);margin-bottom:24px}
+.intro h1{grid-area:1/1/2/3;margin-left:-.04em;font-size:var(--h);font-weight:700;line-height:var(--lh);letter-spacing:-.02em}
+.intro .now{display:block}
+/* The promise stands beside "now." and ends on its baseline; two lines of it start at its x-height. So the headline costs
+   no third row and the tool stays high on the page. */
+.intro p{grid-area:1/2;align-self:end;margin:calc(var(--y) + 1px) 0 6.5px;font-size:16px;line-height:24px;color:var(--ink-2);text-wrap:pretty}
+.intro::after{content:'';position:absolute;top:calc(var(--y) - 1px);left:0;right:-24px;height:2px;background:var(--line);z-index:-1}
 .tool{grid-area:tool;min-width:0;align-self:start;scroll-margin-top:16px}
-.side{grid-area:side;min-width:0;display:grid;align-content:start;gap:36px;padding-top:6px}
-.recent{grid-area:recent;align-self:start;margin-top:48px;min-width:0}
+.side{grid-area:side;min-width:0;display:grid;align-content:start;gap:48px;margin-top:calc(var(--y) - 82px)}
+.recent{grid-area:recent;align-self:start;margin-top:64px;min-width:0}
+@media (min-width:1200px) and (min-height:820px){
+  .home{--h:80px;--lh:80px;--y:92px;--now:294px}
+  .intro{margin-bottom:32px}
+  .intro h1{letter-spacing:-.025em}
+  .intro p{margin-bottom:5px;font-size:var(--t-intro);line-height:28px}
+}
 
 /* ---------- Panel: one surface; inside it rows are separated by rules and wells are a tone step, never boxes ---------- */
-.panel{position:relative;background:linear-gradient(180deg,var(--surface-top),var(--surface-bottom));border:1px solid var(--line-2);border-radius:var(--r-panel);padding:24px}
-.home .tool{box-shadow:var(--shadow-card)}
-.panel-head{margin-bottom:12px}
-.panel-head h2{font-size:var(--t-h);font-weight:600;line-height:28px;letter-spacing:-.01em}
+.panel{--inset:23px;position:relative;background:var(--surface);border:1px solid var(--line);padding:var(--inset)}
+.panel-head{margin-bottom:16px}
+.panel-head h2{font-size:var(--t-h);font-weight:600;line-height:36px;letter-spacing:-.01em}
 
 /* ---------- Unfinished upload notice ---------- */
 .pending{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:4px 10px;margin:-6px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:var(--t-small);line-height:20px;color:var(--ink-2)}
 /* Icons that start a line of text sit on the text column by their ink, not their box: a negative margin as wide as
    the glyph's own inset (2 to 3 px at these sizes). */
-.pending>.i{width:18px;height:18px;margin-left:-3px;color:var(--ink-3)}
+.pending>.i{width:20px;height:20px;margin-left:-3px;color:var(--ink-3)}
 .pending strong{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 
 /* ---------- Drop zone: the whole zone is a native button ---------- */
-.drop{position:relative;display:grid;place-items:center;min-height:172px;padding:20px;border:1.5px dashed var(--line-3);border-radius:var(--r-well);background:radial-gradient(120% 90% at 50% 0%,var(--accent-wash),transparent 70%),var(--well);text-align:center;
-  transition:border-color var(--d-hover) ease,background-color var(--d-hover) ease,transform var(--d-press) var(--ease-out)}
-.drop-picker{position:absolute;inset:0;z-index:1;width:100%;height:100%;border-radius:inherit}
-.drop-picker:focus-visible{outline-offset:3px}
-.drop:has(.drop-picker:active){transform:scale(.99)}
-.drop-art{display:block;width:80px;height:75px;margin:0 auto 10px}
-.drop-art svg{display:block;width:100%;height:100%;overflow:visible}
-.drop-art .back{fill:var(--art-back);stroke:var(--art-back-line);stroke-width:1;transform:rotate(-10deg);transform-origin:50% 60%}
-.drop-art .sheet{fill:var(--art-sheet);stroke:var(--art-edge);stroke-width:1.2;stroke-linejoin:round}
-.drop-art .fold{fill:var(--art-fold);stroke:var(--art-edge);stroke-width:1.2;stroke-linejoin:round}
-.drop-art .lines{fill:none;stroke:var(--art-lines);stroke-width:1.4;stroke-linecap:round}
-.drop-art .arrow{fill:none;stroke:var(--accent-bright);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.drop-art .dot{fill:var(--life)}
-.drop h3{font-size:var(--t-lead);font-weight:600;line-height:24px}
-.drop h3 .choose{color:var(--accent-ink)}
-.drop p{margin-top:4px}
+.drop{position:relative;display:grid;align-items:center;justify-items:start;min-height:184px;padding:22px;border:2px solid var(--field-line);background:var(--cell);
+  transition:border-color var(--d-hover) var(--ease-out),background-color var(--d-hover) var(--ease-out)}
+.drop-picker{position:absolute;inset:0;z-index:1;width:100%;height:100%}
+.drop-picker:focus-visible{outline-offset:4px} /* the zone's 2 px edge, then the 2 px gap */
+/* The same story in small: the file, one line, the link. It is the strongest shape of the tool, so the eye starts here.
+   Every edge sits on a multiple of 6 in the 204 x 72 drawing, so it is on whole pixels at 72, 48 and 36 px too, and the
+   strokes stay 2 px at every size (guide 07.2). The sheet is cut at 55 degrees. The outlines run on the edge, half
+   outside the box. */
+.drop-art{display:block;width:204px;height:72px;margin:0 0 16px}
+.art{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--art-edge);stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter}
+.art *{vector-effect:non-scaling-stroke}
+.art .sheet{fill:var(--art-sheet)}
+.art .node{fill:var(--art-node);stroke:var(--art-node)}
+.art .glyph{stroke:var(--art-glyph)}
+.drop h3{font-size:18px;font-weight:600;line-height:28px;text-wrap:pretty}
+.drop h3 .choose{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.drop p{margin-top:0}
 /* Where the browser can pick folders, the zone says "file or folder" and its picker opens a menu (Choose a file /
    Choose a folder); where it can't (iOS, iPadOS), it says "file" and opens the file picker. theme.js sets html.no-folders
    before the first paint, app.js confirms it. */
@@ -271,48 +268,52 @@ h1:focus,h2:focus,h3:focus{outline:none}
 .drop:has(.drop-picker[aria-expanded="true"]){border-color:var(--accent);background:var(--accent-wash)}
 /* Drag-over: an opaque layer covers the content, so no ghosted text shows through. Opacity only, no scale. Its words
    come from the zone's data-drop, in the page's language. */
-.drop::after{content:attr(data-drop);content:attr(data-drop) / '';position:absolute;inset:-1.5px;display:grid;place-items:center;border:1.5px solid var(--accent);border-radius:inherit;background:var(--accent-wash);color:var(--accent-ink);font-size:var(--t-lead);font-weight:600;
-  opacity:0;pointer-events:none;transition:opacity calc(120ms * var(--slow)) ease}
+.drop::after{content:attr(data-drop);content:attr(data-drop) / '';position:absolute;inset:-2px;display:grid;align-items:center;padding:22px;border:2px solid var(--accent);background:var(--accent-wash);color:var(--accent-ink);font-size:18px;line-height:28px;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity calc(100ms * var(--slow)) var(--ease-out)}
 .drop.drag-over::after{opacity:1}
 /* A file dragged over the page while one is chosen shows the drop zone in its place. */
 .home[data-drag] #dropzone[hidden]{display:grid!important}
 .home[data-drag] #chosen-file{display:none!important}
 
 /* ---------- File: a well while choosing, a plain row once uploading ---------- */
-.file{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:14px;min-height:76px;padding:12px 6px 12px 14px;border-radius:var(--r-well);background:var(--well)}
-.file-pick{position:absolute;inset:0;border-radius:inherit}
+.file{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:16px;min-height:80px;padding:15px 1px 15px 23px;border:1px solid var(--cell-line);background:var(--cell)}
+.file-pick{position:absolute;inset:0}
 .file-pick:disabled{cursor:default}
-.file-ico{position:relative;width:34px;height:40px;margin-left:4px;color:var(--ink-3)}
-.file-ico svg{width:34px;height:40px;stroke-width:1.3}
-.ext{position:absolute;left:-4px;bottom:3px;max-width:44px;overflow:hidden;padding:2px 4px;border-radius:4px;background:var(--ink);color:var(--surface);font-size:11px;font-weight:600;line-height:13px;letter-spacing:.02em}
-.file-name{font-weight:600;line-height:21px;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:left}
-.file-meta{margin-top:2px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.file-meta .tag{display:inline-flex;align-items:center;gap:4px;color:var(--ink-2)}
-.file-meta .tag .i{width:14px;height:14px;margin-left:-2px}
+/* The chosen file is the sheet from the drop zone's drawing, the same 2 px edge and the same cut at 55 degrees, with its
+   type on it. */
+.file-ico{position:relative;display:grid;place-items:end center;width:40px;height:48px;padding-bottom:8px;background:var(--art-edge);color:var(--ink);clip-path:polygon(0 0,28px 0,40px 17px,40px 100%,0 100%);forced-color-adjust:none}
+.file-ico::before{content:'';position:absolute;inset:0;background:var(--art-sheet);clip-path:polygon(2px 2px,27px 2px,38px 17.6px,38px 46px,2px 46px)}
+.ext{position:relative;max-width:36px;background:var(--art-sheet);overflow:hidden;font-size:var(--t-over);font-weight:600;line-height:16px}
+.file-name{font-weight:600;line-height:24px;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:left}
+.file-meta{margin-top:0;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.file-meta .tag{color:var(--ink-2);white-space:nowrap}
+.file-meta .tag .i{width:16px;height:16px;margin:-3px 4px 0 0;stroke-width:3}
 /* What a folder's zip left out (unsafe names): one quiet line under the size. */
 .file-note{font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
 .file .btn-icon{position:relative;z-index:1}
-.home:not([data-view="setup"]) .file{min-height:0;padding:0 0 4px;background:none;border-radius:0}
+.home:not([data-view="setup"]) .file{min-height:0;padding:0 0 4px;border:0;background:none}
 .home:not([data-view="setup"]) .file-pick,.home:not([data-view="setup"]) #remove-file{display:none}
 
 /* ---------- Options ---------- */
-.opts{margin-top:22px}
-.legend{display:block;margin-bottom:10px;padding:0;font-weight:600}
+.opts{margin-top:24px}
+.legend{display:block;margin-bottom:8px;padding:0;font-weight:600;line-height:24px}
 fieldset{margin:0;padding:0;border:0;min-width:0}
-/* Expiry: radios underneath. On top, the pill: a window that glides to the chosen cell by transform, holding a copy of
-   the row in the selected colours that moves the opposite way. Its labels stay where the row's are, so each label turns
-   white exactly as far as the pill has come. One timing for both, so a change mid-way retargets without a jump. */
-.seg{position:relative;padding:3px;border-radius:var(--r-well);background:var(--well)}
-.seg-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+/* Expiry: radios underneath. The chosen cell is marked the way the guide marks an active item (07.2): tinted, its label
+   in Dunkles Blaugruen, the functional 4 px bar at its foot. It is a window that glides to the chosen cell by transform,
+   holding a copy of the row in the selected colours that moves the opposite way. Its labels stay where the row's are, so
+   each label turns exactly as far as the bar has come. One timing for both, so a change mid-way retargets without a jump. */
+/* Five equal cells; where a label needs more than its fifth (German at 360 px), its cell takes it from the others. */
+.seg{position:relative;background:var(--surface)}
+.seg::before{content:'';position:absolute;inset:0;border:1px solid var(--choice-line);pointer-events:none}
+.seg-row{display:grid;grid-template-columns:repeat(5,minmax(max-content,1fr))}
 .seg label{position:relative;cursor:pointer}
 .seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.seg-row span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 2px;border-radius:9px;font-size:var(--t-small);font-weight:500;color:var(--ink-2);white-space:nowrap;transition:color var(--d-hover) ease}
-.seg-pill{position:absolute;top:3px;left:3px;width:0;height:0;pointer-events:none;border-radius:9px;background:var(--accent-fill);clip-path:inset(0 round 9px);
+.seg-row span{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 6px;font-size:var(--t-small);font-weight:600;color:var(--ink-2);white-space:nowrap;transition:color var(--d-hover) var(--ease-out)}
+.seg-pill{position:absolute;top:0;left:0;width:0;height:0;pointer-events:none;background:var(--accent-wash);clip-path:inset(0);
   transition:transform var(--d-slide) var(--ease-out),width var(--d-slide) var(--ease-out),height var(--d-slide) var(--ease-out)}
-/* The copy of the row inside the pill shows only through the pill's clip, but carries the pill's own fill (the same
-   look), so contrast checkers, which ignore clip-path, measure its white on blue rather than on the well. */
-.seg-on{position:absolute;top:0;left:0;background-color:var(--accent);background-image:var(--accent-fill);transition:transform var(--d-slide) var(--ease-out)}
-.seg-on span{color:var(--on-accent);font-weight:600}
+.seg-pill::after{content:'';position:absolute;inset:auto 0 0;height:4px;background:var(--accent)}
+.seg-on{position:absolute;top:0;left:0;background-color:var(--accent-wash);transition:transform var(--d-slide) var(--ease-out)}
+.seg-on span{color:var(--accent-ink);font-weight:600}
 .seg.instant .seg-pill,.seg.instant .seg-on{transition:none}
 .seg:has(input:focus-visible){outline:2px solid var(--accent-ink);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.seg label:hover span{color:var(--ink)}}
@@ -323,74 +324,69 @@ fieldset{margin:0;padding:0;border:0;min-width:0}
   .seg-row>:nth-child(n+4){grid-column:span 3}
 }
 .summary{margin-top:8px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3)}
+.summary .err-text{display:block;font-size:var(--t-small)}
 .summary strong{color:var(--ink-2);font-weight:600}
-/* Custom expiry: the label over a number and a unit, styled like every other field (48 px, the field border, the focus
-   ring as border plus 1 px), the unit with the site's chevron instead of the system arrow. */
-.custom{display:grid;grid-template-columns:minmax(0,104px) minmax(0,168px);gap:0 8px;padding-top:16px}
-#custom-expiry-wrap .custom{padding-top:16px} /* over .reveal-pad's 4 px, which comes later */
-.custom>label{grid-column:1/-1;margin-bottom:8px;font-size:var(--t-small);line-height:20px;font-weight:500;color:var(--ink-2)}
+/* Custom expiry: the label over a number and a unit, styled like every other field (48 px, a 2 px border, the focus ring
+   around it), the unit with the site's chevron instead of the system arrow. */
+.custom{display:grid;grid-template-columns:minmax(0,104px) minmax(0,168px);gap:0 8px}
+#custom-expiry-wrap .custom,.modal .custom{padding-top:16px} /* over .reveal-pad's 4 px, which comes later */
+.custom>label{grid-column:1/-1;margin-bottom:8px;font-size:var(--t-small);line-height:20px;font-weight:600;color:var(--ink-2)}
 .custom .meta{grid-column:1/-1;margin-top:8px}
-.custom input,.custom select{width:100%;min-height:48px;margin:0;padding:0 14px;border:1px solid var(--field-line);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink);font-size:16px;line-height:22px;
-  outline:none;transition:border-color var(--d-hover) ease,box-shadow var(--d-hover) ease}
+.custom input,.custom select{width:100%;min-height:48px;margin:0;padding:0 14px;border:2px solid var(--field-line);background:var(--surface);color:var(--ink);font-size:16px;line-height:22px;
+  outline:none;transition:border-color var(--d-hover) var(--ease-out)}
 .custom input{font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
 .custom input::-webkit-inner-spin-button,.custom input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .custom select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer}
-.custom input:focus,.custom select:focus{border-color:var(--accent-ink);box-shadow:0 0 0 1px var(--accent-ink)}
+.custom input:focus,.custom select:focus{outline:2px solid var(--accent-ink);outline-offset:2px}
 .custom input[aria-invalid="true"]{border-color:var(--danger)}
-.custom input[aria-invalid="true"]:focus{box-shadow:0 0 0 1px var(--danger)}
 .select{position:relative;display:grid;align-items:center}
 .select>*{grid-area:1/1}
-.select>.i{justify-self:end;width:18px;height:18px;margin-right:14px;color:var(--ink-3);pointer-events:none}
-/* One download, Password, Encryption: a row of toggles under "Options", and
-   under them one quiet block with a section for each option that is on, in the toggles' order; with none on, one line
-   says what the link does. */
-.opt-group{margin-top:22px;padding-bottom:10px}
-.opt-toggles{display:flex;flex-wrap:wrap;gap:8px 6px}
-/* A toggle is a native checkbox that covers the whole chip and reaches 4 px past it above and below: a 44 px target,
-   and one touch screen readers find. The visible face follows it (input:checked + .opt-face, so nothing needs :has()):
-   off, outlined like a secondary button with the option's icon; on, the expiry pill's cobalt fades in under it and the
-   icon cross-fades to a check. The fill is a layer of its own because a gradient can't fade. */
-.opt-toggle{--opt-pl:11px;--opt-pr:13px;position:relative;display:inline-flex}
-.opt-toggle input{position:absolute;inset:-4px 0;z-index:1;width:100%;height:calc(100% + 8px);margin:0;opacity:0;cursor:pointer}
-.opt-face{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 var(--opt-pr) 0 var(--opt-pl);border:1px solid var(--line-2);border-radius:9px;background:var(--btn-2);color:var(--ink-2);
-  font-size:var(--t-small);font-weight:500;line-height:20px;white-space:nowrap;user-select:none;
-  transition:color var(--d-hover) ease,border-color var(--d-hover) ease,transform var(--d-press) var(--ease-out)}
-.opt-face::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--accent-fill);box-shadow:0 6px 16px -10px var(--accent-glow),inset 0 1px 0 rgb(255 255 255 / .2);
-  opacity:0;transition:opacity var(--d-base) var(--ease-out)}
-.opt-toggle input:checked+.opt-face{color:var(--on-accent);border-color:transparent}
-.opt-toggle input:checked+.opt-face::before{opacity:1}
-.opt-toggle input:active+.opt-face{transform:scale(.97)}
+.select>.i{justify-self:end;width:20px;height:20px;margin-right:14px;color:var(--ink-3);pointer-events:none}
+/* One download, Password, Encryption: a row of toggles under "Options", and under them one quiet block with a section for
+   each option that is on, in the toggles' order; with none on, one line says what the link does. */
+.opt-group{margin-top:24px}
+.opt-toggles{display:flex;flex-wrap:wrap;gap:8px}
+/* The toggles share the row's width, so their edges are the panel's. A toggle is a native checkbox that covers the whole
+   cell, so touch screen readers find it; the visible face follows it (input:checked + .opt-face, so nothing needs :has()).
+   The cell looks like an expiry's, apart instead of joined, since several can be on: with the option's icon while off;
+   on, tinted, its label in the action colour over the 4 px bar, the icon a check. */
+.opt-toggle{--opt-pl:9px;--opt-pr:13px;position:relative;display:flex;flex:1 1 auto}
+.opt-toggle input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opt-face{position:relative;isolation:isolate;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 var(--opt-pr) 0 var(--opt-pl);border:1px solid var(--choice-line);background:var(--surface);color:var(--ink-2);
+  font-size:var(--t-small);font-weight:600;line-height:20px;white-space:nowrap;user-select:none;
+  transition:color var(--d-hover) var(--ease-out),background-color var(--d-hover) var(--ease-out),border-color var(--d-hover) var(--ease-out)}
+.opt-face::before{content:'';position:absolute;inset:auto -1px -1px;height:4px;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform var(--d-base) var(--ease-out)}
+.opt-toggle input:checked+.opt-face{border-color:var(--accent-wash);background:var(--accent-wash);color:var(--accent-ink)}
+.opt-toggle input:checked+.opt-face::before{transform:none}
 .opt-toggle input:focus-visible+.opt-face{outline:2px solid var(--accent-ink);outline-offset:2px}
 .opt-ico{display:inline-grid;place-items:center}
-.opt-ico>.i{grid-area:1/1;width:16px;height:16px;color:var(--ink-3);
-  transition:opacity var(--d-swap) var(--ease-out),filter var(--d-swap) var(--ease-out),transform var(--d-swap) var(--ease-out),color var(--d-hover) ease}
-.opt-ico>.i+.i{stroke-width:2.2;opacity:0;filter:blur(2px);transform:scale(.85)}
-.opt-toggle input:checked+.opt-face .i{color:var(--on-accent)}
-.opt-toggle input:checked+.opt-face .i:first-child{opacity:0;filter:blur(2px);transform:scale(.85)}
-.opt-toggle input:checked+.opt-face .i+.i{opacity:1;filter:none;transform:none}
+.opt-ico>.i{grid-area:1/1;width:20px;height:20px;color:inherit;
+  transition:opacity var(--d-swap) var(--ease-out),color var(--d-hover) var(--ease-out)}
+.opt-ico>.i+.i{opacity:0}
+.opt-toggle input:checked+.opt-face .i:first-child{opacity:0}
+.opt-toggle input:checked+.opt-face .i+.i{opacity:1}
 @media (hover:hover) and (pointer:fine){
-  .opt-toggle:hover input:not(:checked)+.opt-face{border-color:var(--line-3);color:var(--ink)}
-  .opt-toggle:hover input:not(:checked)+.opt-face .i{color:var(--ink-2)}
+  .opt-toggle:hover input:not(:checked)+.opt-face{color:var(--ink)}
 }
 /* The line and the block share one grid cell, so the cell is as tall as the taller of the two: when the first option
    turns on, the content below only moves down as the block opens (it never jumps up as the line goes first), and back
    up only as the last one closes. The line fades out at once and back in once the block has nearly closed. */
 .opt-more{display:grid}
 .opt-more>*{grid-area:1/1;align-self:start;min-width:0}
-.opt-off{text-wrap:pretty;transition:opacity calc(150ms * var(--slow)) var(--ease-out) calc(100ms * var(--slow)),visibility 0s}
+.opt-off{text-wrap:pretty;transition:opacity calc(100ms * var(--slow)) var(--ease-out) calc(100ms * var(--slow)),visibility 0s}
 .opt-more.any .opt-off{opacity:0;visibility:hidden;transition:opacity calc(100ms * var(--slow)) var(--ease-out),visibility 0s calc(100ms * var(--slow))}
 /* The block: an edge (--line) only while something is on. Its sections open like the custom expiry (.reveal), and a
    fainter rule (--line-faint) parts them: every section draws it at its own top, inside its reveal, and the block's
    first one sits 1 px up, under the clipped edge, so a rule never appears or goes in one frame. */
-.opt-box{margin-top:12px;border:1px solid transparent;border-radius:var(--r-well);overflow:hidden;visibility:hidden;
-  transition:border-color calc(100ms * var(--slow)) ease,visibility 0s var(--d-close)}
-.opt-more.any .opt-box{border-color:var(--line);visibility:visible;transition:border-color var(--d-base) ease calc(60ms * var(--slow)),visibility 0s}
+.opt-box{margin-top:8px;border:1px solid transparent;overflow:hidden;visibility:hidden;
+  transition:border-color calc(100ms * var(--slow)) var(--ease-out),visibility 0s var(--d-close)}
+.opt-more.any .opt-box{border-color:var(--line);visibility:visible;transition:border-color var(--d-base) var(--ease-out) calc(60ms * var(--slow)),visibility 0s}
 .opt-secs{margin-top:-1px}
-.opt-pad{padding:13px 16px 15px;border-top:1px solid var(--line-faint)}
+.opt-pad{padding:15px 16px 16px;border-top:1px solid var(--line-faint)}
 /* Title with the option's icon (its ink on the section's edge), then the description, field and notes on the title's
    text column. */
-.opt-title{display:flex;align-items:center;gap:11px;font-size:var(--t-small);font-weight:600;line-height:20px;color:var(--ink)}
-.opt-title .i{width:16px;height:16px;margin-left:-2px;color:var(--accent-ink)}
+.opt-title{display:flex;align-items:center;gap:10px;font-size:var(--t-small);font-weight:600;line-height:20px;color:var(--ink)}
+.opt-title .i{width:16px;height:16px;stroke-width:3;margin-left:-2px;color:var(--accent-ink)}
 .opt-desc{margin-top:2px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
 .opt-pad>:not(.opt-title){margin-left:25px}
 .opt-pad .pw-row{margin-top:10px}
@@ -400,256 +396,297 @@ fieldset{margin:0;padding:0;border:0;min-width:0}
 .resume-key>p{margin-top:2px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
 .resume-key .field{margin-top:10px}
 
-/* Reveal: the row grows from 0fr to 1fr on the drawer curve, which eases into the movement instead of landing most of
-   it in the first frames (what follows slides down with it); the content fades in a beat behind the height and
-   settles 6 px, and on closing fades out first. Transitions, so opening and closing retarget mid-way.
+/* Reveal: the row grows from 0fr to 1fr and what follows slides down with it; the content fades in a beat behind the
+   height and settles 8 px, and on closing fades out first. Transitions, so opening and closing retarget mid-way.
    Closed content is not focusable. */
 .reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--d-close) var(--ease-out)}
 /* A block easing to a new height (resize() in app.js): opening like .reveal.open, closing like .reveal. */
-.sizing{overflow:hidden;transition:height var(--d-reveal) var(--ease-drawer)}
+.sizing{overflow:hidden;transition:height var(--d-reveal) var(--ease-out)}
 .sizing.closing{transition:height var(--d-close) var(--ease-out)}
-.reveal>div{min-height:0;overflow:hidden;opacity:0;transform:translateY(-6px);visibility:hidden;
+.reveal>div{min-height:0;overflow:hidden;opacity:0;transform:translateY(-8px);visibility:hidden;
   transition:opacity calc(100ms * var(--slow)) var(--ease-out),transform var(--d-close) var(--ease-out),visibility 0s var(--d-close)}
-.reveal.open{grid-template-rows:1fr;transition:grid-template-rows var(--d-reveal) var(--ease-drawer)}
+.reveal.open{grid-template-rows:1fr;transition:grid-template-rows var(--d-reveal) var(--ease-out)}
 .reveal.open>div{opacity:1;transform:none;visibility:visible;
   transition:opacity calc(200ms * var(--slow)) var(--ease-out) calc(40ms * var(--slow)),transform var(--d-reveal) var(--ease-out),visibility 0s}
 /* Room for the fields' focus ring, which the clipping would cut. */
 .reveal-pad{padding:4px 2px;margin:0 -2px}
 
 .pw-row{display:flex;gap:8px;margin-top:12px}
-.field{flex:1;min-width:0;display:flex;align-items:center;min-height:48px;padding:0 4px 0 14px;border:1px solid var(--field-line);border-radius:var(--r-ctl);background:var(--surface);transition:border-color var(--d-hover) ease,box-shadow var(--d-hover) ease}
-.field:focus-within{border-color:var(--accent-ink);box-shadow:0 0 0 1px var(--accent-ink)}
+.field{flex:1;min-width:0;display:flex;align-items:center;min-height:48px;padding:0 4px 0 14px;border:2px solid var(--field-line);background:var(--surface);transition:border-color var(--d-hover) var(--ease-out)}
+.field:focus-within{outline:2px solid var(--accent-ink);outline-offset:2px}
 .field:has([aria-invalid="true"]){border-color:var(--danger)}
-.field:has([aria-invalid="true"]):focus-within{box-shadow:0 0 0 1px var(--danger)}
 .field input{flex:1;min-width:0;min-height:46px;padding:0;border:0;outline:none;background:none;font-size:16px}
 .field input.mono{letter-spacing:.01em}
+/* Mono comes in 12 and 14 px (guide 04.4). Where a finger may type, a field keeps 16 px: below it iOS zooms in. */
+@media not (any-pointer:coarse){.field input.mono,.input.mono{font-size:var(--t-mono)}}
 .pw-row>.btn-icon{min-height:48px;width:48px}
 .hint{margin-top:8px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
 .hint.err-text{color:var(--danger)}
-/* A link that ends a hint ("Why?" under encryption): the link colour, and a 44 px target drawn by ::after (13 px above
-   and below the 18 px inline box), so the line keeps its height and the focus ring stays around the word. */
+/* A link that ends a hint ("Why?" under encryption): the link colour, and a 44 px target drawn by ::after (15 px above
+   and below the 14 px inline box), so the line keeps its height and the focus ring stays around the word. */
 .hint a{position:relative;color:var(--accent-ink);white-space:nowrap}
-.hint a::after{content:'';position:absolute;inset:-13px -6px}
+.hint a::after{content:'';position:absolute;inset:-15px -6px}
 @media (hover:hover) and (pointer:fine){.hint a:hover{color:var(--ink)}}
 .note{display:flex;gap:8px;margin-top:10px;font-size:var(--t-meta);line-height:20px;color:var(--ink-2)}
-.note .i{width:16px;height:16px;margin:2px 0 0 -2px;color:var(--ink-3)}
+.note .i{width:16px;height:16px;stroke-width:3;margin:2px 0 0 -2px;color:var(--ink-3)}
 .note span{text-wrap:pretty}
-.form-error{margin-top:14px;font-size:var(--t-small);line-height:20px;color:var(--danger);text-wrap:pretty}
+.form-error{margin-top:16px;font-size:var(--t-small);line-height:24px;color:var(--danger);text-wrap:pretty}
+/* An error message stands on its own tone, in dark on Graphit, where Fehler Dunkel reads at any size (guide 03.6). */
+.form-error,.err-text,.ferr,.form-alert{background:var(--danger-wash);line-height:20px}
+.form-error,.err-text{position:relative;padding:8px 12px 8px 40px}
+.form-error::before,.err-text::before{content:'';position:absolute;top:8px;left:12px;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ico-error) center/20px no-repeat;mask:var(--ico-error) center/20px no-repeat}
+.ferr,.form-alert{padding:8px 12px}
 .go-l{display:inline-flex;align-items:center;gap:8px}
-.footnote{margin-top:14px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-align:center;text-wrap:balance}
-.footnote .i{width:14px;height:14px;margin:-2px 6px 0 0;color:var(--ok)}
-.go-dock{margin-top:10px}
+.footnote{display:flex;gap:8px;margin-top:24px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
+.footnote .i{width:16px;height:16px;stroke-width:3;margin:2px 0 0 -2px;color:var(--ink-3)}
+.go-dock{margin-top:12px}
+/* Once a file is chosen, the next step stays in sight: on phones (one thumb) and in low windows (a 13-inch laptop under
+   its browser's bars) Upload docks to the bottom of the screen until the panel ends. */
+@media (max-width:560px),(min-height:480px) and (max-height:760px){
+  .home[data-view="setup"][data-file] .go-dock{position:sticky;bottom:0;z-index:5;margin:12px calc(var(--inset) * -1) calc(var(--inset) * -1);padding:12px var(--inset) calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
+  .kb-open .home[data-view="setup"][data-file] .go-dock{position:static;margin:12px 0 0;padding:0;border:0}
+  :root:has(.home[data-view="setup"][data-file]){scroll-padding-bottom:96px}
+}
 
 /* ---------- The link object: born at Upload, turns ready in place, then carries the link's lifetime ---------- */
-.lo{position:relative;margin-top:14px;padding:16px;border-radius:var(--r-well);background:var(--well)}
+.lo{position:relative;margin-top:16px;padding:19px 23px 23px;border:1px solid var(--cell-line);background:var(--cell)}
 .lo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 .lo-label{font-size:var(--t-ui);font-weight:600}
-.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:var(--accent-wash);color:var(--accent-ink);font-size:var(--t-xs);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;
-  transition:background-color var(--d-base) ease,color var(--d-base) ease}
-.chip .tick{display:none;width:14px;height:14px;stroke-width:2.4}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;background:var(--accent-wash);color:var(--accent-ink);font-size:var(--t-meta);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;
+  transition:background-color var(--d-base) var(--ease-out),color var(--d-base) var(--ease-out)}
+.chip .tick{display:none;width:16px;height:16px;stroke-width:3}
 .lo.ready .chip{background:var(--ok-wash);color:var(--ok)}
 .lo.ready .chip .tick{display:inline-block}
 .lo.lifetime #chip-a{display:none}
 .lo.stalled .chip{background:var(--well-2);color:var(--ink-2)}
 .lo.failed .chip{background:var(--danger-wash);color:var(--danger)}
-.tick path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset calc(240ms * var(--slow)) var(--ease-out) calc(60ms * var(--slow))}
+.lo.failed .chip::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:var(--ico-error) center/16px no-repeat;mask:var(--ico-error) center/16px no-repeat}
+.tick path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset var(--d-base) var(--ease-out) calc(100ms * var(--slow))}
 .lo.ready .tick path{stroke-dashoffset:0}
-.url-row{display:flex;align-items:center;gap:4px;min-height:48px;margin-top:2px;padding:0 3px 0 14px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);font-family:var(--mono);font-variant-ligatures:none;font-size:var(--t-small);line-height:22px}
+.url-row{display:flex;align-items:center;gap:4px;min-height:48px;margin-top:2px;padding:0 1px 0 15px;border:1px solid var(--line);background:var(--surface);font-family:var(--mono);font-variant-ligatures:none;font-size:var(--t-mono);line-height:22px}
 /* The link is a field, the way a browser shows an address: one line, mono, the host dimmed, the id in the link colour,
    the name in ink; app.js cuts the id and the name in the middle to the characters that fit, the name keeping its
-   extension. The copy button sits at the field's end, 3 px from its edges on every side. When copying
-   fails, the field shows the whole link (.full) to be selected by hand. A real link (to a new tab) is underlined on
-   hover. Dragging selects the text instead of dragging the link. Without an address (being created, or failed) it is
-   plain text. */
-.url{flex:1;min-width:0;padding:12px 0;overflow:hidden;white-space:nowrap;color:var(--accent-ink);text-decoration:none;-webkit-user-drag:none}
+   extension. The copy button sits at the field's end. When copying fails, the field shows the whole link (.full) to be
+   selected by hand. A real link (to a new tab) is underlined on hover. Dragging selects the text instead of dragging the
+   link. Without an address (being created, or failed) it is plain text. */
+.url{flex:1;min-width:0;padding:12px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--accent-ink);text-decoration:none;-webkit-user-drag:none}
 .url .host,.url .sep{color:var(--ink-3)}
 .url .name{color:var(--ink)}
-.url .key{color:var(--accent-ink);background:var(--accent-wash);border-radius:4px}
+.url .key{color:var(--accent-ink);background:var(--accent-wash)}
 .url.full{white-space:normal;overflow-wrap:anywhere}
-.url:focus-visible{outline-offset:-1px;border-radius:9px}
-.url-row .btn-icon{flex:none;width:40px;min-height:40px;border-radius:9px}
+.url:focus-visible{outline-offset:-1px}
+.url-row .btn-icon{flex:none}
 .url.waiting{font-family:var(--sans);color:var(--ink-3)}
 /* While the link is being created, the field shows a quiet bar where the link will be, pulsing like the placeholders
    under it; "Creating your link…" stays in the field for screen readers. */
 .url.waiting:not(.lo.failed .url){position:relative;color:transparent}
-.url.waiting:not(.lo.failed .url)::after{content:'';position:absolute;top:50%;left:0;width:min(64%,340px);height:10px;margin-top:-5px;border-radius:5px;background:var(--well-2);animation:await calc(1200ms * var(--slow)) ease-in-out infinite alternate}
+.url.waiting:not(.lo.failed .url)::after{content:'';position:absolute;top:50%;left:0;width:min(64%,340px);height:10px;margin-top:-5px;background:var(--well-2);animation:await calc(1200ms * var(--slow)) ease-in-out infinite alternate}
 @media (hover:hover) and (pointer:fine){.url[href]:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}}
 .lo.failed .url,.lo.failed .url .name,.lo.failed .url .host{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line-3)}
-.lo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .lo-actions>.split{flex:1 1 220px}
 .lo-actions>.btn-secondary{flex:0 0 auto}
 .lo-hint{margin-top:12px;font-size:var(--t-meta);line-height:20px;color:var(--ink-2);text-wrap:pretty}
 .lo-hint span{color:var(--ink-3)}
 .lo-again{margin-top:10px}
-/* The meter: one line, two meanings, each named in words above it. Progress (accent) while uploading; green and full
-   at the ready beat; then the time left. Grey while paused, dashed when the upload failed or the link closed. */
-.lo-meter{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 12px;margin-top:16px}
+/* The meter: one line, two meanings, each named in words above it: progress while uploading, full at the ready beat, then
+   the time left. Grey while paused, an empty outline when the upload failed or the link closed. */
+.lo-meter{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 12px;margin-top:24px}
 .lo-meter>p{flex:1 1 auto}
 .mt-main{display:block;font-size:var(--t-ui);line-height:22px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .mt-sub{font-size:var(--t-meta);line-height:20px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .mt-right{flex:0 1 auto;margin-left:auto;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-align:right;font-variant-numeric:tabular-nums}
 .mt-right .btn-link{margin:0 -4px -12px 0}
 .lo-meter .bar{flex:0 0 100%;margin-top:10px}
-.bar{display:block;height:var(--line-w);border-radius:99px;background:var(--track);overflow:hidden}
-.bar>i{display:block;height:100%;border-radius:inherit;background:var(--life);transform-origin:left center;transform:scaleX(var(--v,1))}
-.lo .bar>i{background:var(--bar);transform:scaleX(var(--v,0));transition:transform var(--d-fill) linear,background-color calc(300ms * var(--slow)) ease}
-.lo.ready .bar>i{background:var(--ok-bar)}
-.lo.lifetime .bar>i{background:var(--life)}
+.bar{display:block;height:var(--line-w);background:var(--track);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--bar);transform-origin:left center;transform:scaleX(var(--v,1))}
+.lo .bar>i{transform:scaleX(var(--v,0));transition:transform var(--d-fill) linear,background-color calc(300ms * var(--slow)) var(--ease-out)}
 .lo.stalled .bar>i{background:var(--stall)}
-.bar.dead,.lo.failed .bar{height:0;border-radius:0;background:none;border-top:2px dashed var(--field-line)}
+.bar.dead,.lo.failed .bar{background:none;border:1px solid var(--field-line)}
 .lo.failed .bar>i{display:none}
 .keysplit{margin-top:10px}
-.keysplit-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:none;text-align:left;font-size:var(--t-small);line-height:20px;color:var(--ink-2);cursor:pointer}
+.keysplit-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;text-align:left;font-size:var(--t-small);line-height:20px;color:var(--ink-2)}
 .keysplit-lead{display:flex;align-items:center;gap:8px;min-width:0}
-.keysplit-lead .i{flex:none;width:16px;height:16px;color:var(--accent-ink)}
-.keysplit-toggle .chev{flex:none;width:18px;height:18px;color:var(--ink-3);transition:transform var(--d-base) var(--ease-out)}
-.keysplit-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.keysplit-toggle:focus-visible{outline-offset:2px;border-radius:6px}
+.keysplit-lead .i{flex:none;width:16px;height:16px;stroke-width:3;color:var(--accent-ink)}
+.keysplit-toggle .chev{flex:none;color:var(--ink-3)}
+.keysplit-toggle[aria-expanded="true"] .chev{transform:scaleY(-1)}
 @media (hover:hover) and (pointer:fine){.keysplit-toggle:hover,.keysplit-toggle:hover .chev{color:var(--ink)}}
-.keyrows{margin-top:4px;border:1px solid var(--line);border-radius:var(--r-well)}
-/* Sending the key separately: one quiet line of advice with a disclosure arrow (like MEGA's option, the one link with
-   the key stays the default); open, it shows one quiet block like the options' details with the link without the key
-   and the key, each on one line (cut in the middle to what fits, fitValue() in app.js) with an icon-only copy button
-   that turns into a tick when copied, and "Remember keys on this device" as its last row. The key's note stays outside,
+.keyrows{margin-top:4px;border:1px solid var(--line)}
+/* Sending the key separately: one quiet line of advice with a disclosure arrow (the link with the key stays the default);
+   open, it shows one quiet block like the options' details with the link without the key and the key, each on one line
+   (cut in the middle to what fits, fitValue() in app.js) with an icon-only copy button that turns into a tick when
+   copied, and "Remember keys on this device" as its last row. The key's note stays outside,
    above it: whoever never opens the block still learns that closing the tab loses the key. */
 .keyrows ul{list-style:none}
 .keyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;min-height:56px;padding:6px 6px 6px 16px}
 .keyrow+.keyrow{border-top:1px solid var(--line-faint)}
 .keyrow b{display:block;font-size:var(--t-meta);line-height:18px;font-weight:600;color:var(--ink-2)}
-.keyrow .val{display:block;min-width:0;overflow:hidden;white-space:nowrap;font-family:var(--mono);font-variant-ligatures:none;font-size:var(--t-xs);line-height:20px;color:var(--ink)}
-.keyrow .btn-icon{width:40px;min-height:40px;border-radius:9px}
+.keyrow .val{display:block;min-width:0;overflow:hidden;white-space:nowrap;font-family:var(--mono);font-variant-ligatures:none;font-size:var(--t-mono);line-height:20px;color:var(--ink)}
 .mid .a{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mid .b{flex:none;white-space:pre}
 .keyrows-foot{padding:2px 16px 8px;border-top:1px solid var(--line-faint)}
 .keyrows-foot .keyremember{margin-top:0;padding-top:10px}
 .keywarn{display:flex;gap:8px;margin-top:12px;font-size:var(--t-meta);line-height:20px;color:var(--ink-2)}
-.keywarn .i{width:16px;height:16px;margin:2px 0 0 -2px;color:var(--ink-3)}
+.keywarn .i{width:16px;height:16px;stroke-width:3;margin:2px 0 0 -2px;color:var(--ink-3)}
 .qr{display:flex;align-items:center;gap:16px;margin-top:14px}
-.qr-img{flex:none;width:120px;height:120px;border-radius:8px;overflow:hidden;background:#fff}
+.qr-img{flex:none;width:120px;height:120px;overflow:hidden;background:#fff}
 .qr-img svg{display:block;width:100%;height:100%}
-.qr p{font-size:var(--t-meta);line-height:20px;color:var(--ink-2)}
-.cancel-row{display:flex;justify-content:center;margin-top:10px}
+.qr p{font-size:var(--t-meta);line-height:20px;color:var(--ink-2);text-wrap:balance}
+.cancel-row{display:flex;margin-top:16px}
 /* After the ready beat Cancel upload fades out in place; the receipt replaces it (finishProgress() in app.js). */
 .cancel-row.leaving{opacity:0;visibility:hidden;transition:opacity var(--d-swap) var(--ease-out),visibility 0s var(--d-swap)}
 
 /* Receipt sections enter below the link object, which does not move. */
 .enter{transition:opacity var(--d-slide) var(--ease-out),transform var(--d-slide) var(--ease-out);transition-delay:calc(var(--i,0) * 40ms * var(--slow))}
 .enter.d1{--i:1}.enter.d2{--i:2}
-@starting-style{.enter{opacity:0;transform:translateY(6px)}}
+@starting-style{.enter{opacity:0;transform:translateY(8px)}}
 .secret{margin-top:20px}
 .secret h3{margin-bottom:8px;font-size:var(--t-ui);font-weight:600}
 .joined{display:flex}
 /* A generated passphrase (20 characters at most) stays on one line next to Copy at 390 px. */
-.joined .value{flex:1;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--line-2);border-right:0;border-radius:var(--r-ctl) 0 0 var(--r-ctl);background:var(--well);font-family:var(--mono);font-variant-ligatures:none;font-size:16px;line-height:22px;color:var(--ink)}
+.joined .value{flex:1;min-width:0;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-right:0;background:var(--surface);font-family:var(--mono);font-variant-ligatures:none;font-size:var(--t-mono);line-height:22px;color:var(--ink)}
 /* A value to copy wraps instead of hiding its end; one tap selects all of it for copying by hand. */
 span.value{display:flex;align-items:center;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
-.joined .btn{min-height:48px;padding:0 14px;border-radius:0 var(--r-ctl) var(--r-ctl) 0}
+.joined .btn{min-height:48px;padding:0 14px}
 /* On phones Copy is the icon alone (its aria-label names it), so the value keeps the room in every language. */
 @media (max-width:559px){.joined .btn{width:48px;padding:0;justify-content:center}.joined .btn>.swap:not(.swap-ico){display:none}}
 .check{display:flex;align-items:flex-start;gap:10px;min-height:44px;margin-top:6px;padding-top:10px;cursor:pointer}
-.check input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent)}
+/* Checkbox and radio: 20 px, the 2 px line of an input, filled in the action colour when on. The box keeps radius 0, the
+   radio is the guide's round status point. */
+.check input,.choice input,.consent input{appearance:none;flex:none;display:grid;place-items:center;width:20px;height:20px;margin:2px 0 0;border:2px solid var(--field-line);background:var(--surface);cursor:pointer;transition:background-color var(--d-hover) var(--ease-out),border-color var(--d-hover) var(--ease-out)}
+.check input::before,.consent input::before{content:'';width:12px;height:12px;background:var(--on-accent);clip-path:polygon(0 52%,14% 40%,38% 70%,84% 6%,100% 18%,40% 98%);visibility:hidden}
+.check input:checked,.consent input:checked{border-color:var(--accent);background:var(--accent)}
+.check input:checked::before,.consent input:checked::before{visibility:visible}
+.choice input{margin:0;border-radius:50%}
+.choice input:checked{border-width:6px;border-color:var(--accent)}
 .check span{font-size:var(--t-ui);line-height:22px;color:var(--ink)}
 .check small{display:block;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
-.private{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.private{margin-top:24px}
 .private h3{display:flex;align-items:center;gap:8px;font-size:var(--t-ui);font-weight:600}
-.private h3 .i{width:16px;height:16px;margin-left:-2px;color:var(--ink-3)}
+.private h3 .i{width:16px;height:16px;stroke-width:3;margin-left:-2px;color:var(--ink-3)}
 .private p{margin-top:2px}
 .private .pause-note{margin-top:8px;color:var(--ink-2)}
-.private-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.private-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .manual-copy{margin-top:12px}
 .manual-copy label{display:block;margin-bottom:6px;font-size:var(--t-meta);color:var(--ink-3)}
-.manual-copy input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:var(--well);font-family:var(--mono);font-size:var(--t-xs)}
-.again{margin-top:20px}
+.manual-copy input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--well);font-family:var(--mono);font-size:var(--t-meta)}
+.again{margin-top:24px}
 
-/* ---------- A link that closed, on the home page (the owner's view) ---------- */
+/* ---------- The interrupted Balken: the picture of a link that closed ----------
+   The page's own scene with the connection cut: the file on one side, the recipient's side on the other, and the one
+   Balken between them ends in a straight cut just before the edge where it would go over (guide 05.2: horizontal, S thick,
+   straight ends, one per surface). Two halves (05.3), the file's corner the one diagonal. The drawing hangs on the middle
+   of the box, so the gap (96 px, 64 on phones) stays on the edge between the halves at every size, and the far piece runs
+   on to the margin. All edges on multiples of 6: whole pixels at both sizes. */
+.cut{position:relative;overflow:hidden;background:var(--closed);--far:var(--field);--far-beam:var(--field-ink)}
+.cut::before{content:'';position:absolute;inset:0 0 0 50%;background:var(--far)}
+.cut .art{position:absolute;top:calc(50% - 108px);top:round(down,calc(50% - 108px),1px);left:calc(50% - 282px);width:564px;height:216px}
+.cut .beam{stroke:var(--ink);stroke-width:8}
+.cut .far{stroke:var(--far-beam)}
+
+/* ---------- A link that closed, on the home page (the owner's view) ----------
+   Here the terminal's head is the page's one field, so the recipient's half is neutral; and the cut Balken is the page's
+   one Balken, so the companion's steps back: the headline's line ends at the field. */
+.tool .cut{display:none;height:216px;margin-bottom:24px;border:1px solid var(--cell-line);background:var(--cell);--far:var(--closed-2);--far-beam:var(--ink)}
+.tool .cut::before{inset:-1px -1px -1px 50%}
+.gone-head .tile{background:var(--closed)}
+.tool .cut .art{top:calc(50% - 90px);left:calc(50% - 235px);width:470px;height:180px}
+.home[data-view="gone"] .tool .cut{display:block}
+.home[data-view="gone"] .tw-top::before{display:none}
 .gone-head{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center}
-.tile{display:grid;place-items:center;width:48px;height:48px;border-radius:var(--r-well);background:var(--well);color:var(--ink-2)}
-.tile .i{width:24px;height:24px}
+.tile{display:grid;place-items:center;width:48px;height:48px;background:var(--well);color:var(--ink-2)}
+.tile .i{width:24px;height:24px;stroke-width:2}
 .tile.ok{background:var(--ok-wash);color:var(--ok)}
-.gone-head h2{font-size:var(--t-h);font-weight:600;line-height:28px;letter-spacing:-.01em;text-wrap:pretty}
+.gone-head h2{font-size:var(--t-h);font-weight:600;line-height:36px;letter-spacing:-.01em;text-wrap:pretty}
 .gone-file{margin-top:2px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:left}
 .life-dead{margin-top:20px}
 .life-dead .bar{margin-top:8px}
 .gone-text{margin-top:16px;color:var(--ink-2);text-wrap:pretty}
 .gone-view .btn-lg{margin-top:24px}
-.tag-out{display:inline-flex;align-items:center;justify-self:start;height:22px;padding:0 8px;border:1px solid var(--field-line);border-radius:999px;font-size:var(--t-xs);font-weight:500;line-height:1;color:var(--ink-2);white-space:nowrap}
+.tag-out{display:inline-flex;align-items:center;justify-self:start;height:22px;padding:0 8px;border:1px solid var(--field-line);font-size:var(--t-meta);font-weight:600;line-height:1;color:var(--ink-2);white-space:nowrap}
 
-/* ---------- Commands: real commands with their real output, full contrast (CLI dialog, download page, terminal) ---------- */
-.side h2{font-size:var(--t-lead);font-weight:600;line-height:24px}
+/* ---------- Commands: real commands with their real output (terminal, CLI dialog, download page, dashboard) ---------- */
+.side h2{font-size:18px;font-weight:600;line-height:28px}
 .side .lead{margin-top:2px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
-.code{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:8px;margin-top:10px;padding:6px 4px 6px 12px;border-radius:var(--r-ctl);background:var(--surface);border:1px solid var(--line)}
-.code .ps{padding-top:9px;font-family:var(--mono);font-size:var(--t-xs);line-height:20px;color:var(--ink-3);user-select:none}
-.code code{min-width:0;padding:9px 0;font-family:var(--mono);font-variant-ligatures:none;font-size:var(--t-xs);line-height:20px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
-.code code:only-of-type:last-child{grid-column:2/4}
-.code code .flag{white-space:nowrap;color:var(--accent-ink);display:inline-block}
-.code code .flag.new{animation:flag-in var(--d-base) var(--ease-out)}
-@keyframes flag-in{from{opacity:0;filter:blur(2px)}}
+/* One look everywhere: the command on a dark line like in a terminal (Gruenschwarz; in dark mode, where that would sink
+   into the ground, Dunkles Blaugruen), its parts told apart by colour and weight, the copy button closing the line as a
+   cell of its own; what it prints stands on the page's surface under it. */
+.code{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;background:var(--cmd);color:var(--cmd-ink)}
+.code .ps,.code code{padding:14px 0;font-family:var(--mono);font-variant-ligatures:none;font-size:var(--t-mono);line-height:20px}
+.code .ps{padding-left:var(--tw-x);padding-right:var(--tw-gap);color:var(--cmd-2);user-select:none}
+.code code{min-width:0;padding-right:8px;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.code .cmd{font-weight:500}
+.code .str{color:var(--cmd-str)}
+.code .op{color:var(--cmd-2)}
+.code .flag{display:inline-block;white-space:nowrap;color:var(--cmd-flag)}
+.code .flag.new{animation:flag-in var(--d-base) var(--ease-out)}
+@keyframes flag-in{from{opacity:0}}
+.code .btn-icon{width:48px;height:auto;min-height:48px;border:0;border-left:1px solid var(--cmd-rule);color:var(--cmd-2)}
+.code :focus-visible{outline-color:var(--cmd-ink);outline-offset:-4px}
+.code ::selection{background:var(--cmd-rule);color:var(--cmd-ink)}
+.out{position:relative;margin:0;padding:12px var(--tw-x) 16px calc(var(--tw-x) + 1ch + var(--tw-gap));font-family:var(--mono);font-variant-ligatures:none;font-size:var(--t-mono);line-height:20px;color:var(--ink-3);white-space:pre-wrap;overflow-wrap:anywhere}
+.out::before{content:'↳';position:absolute;left:var(--tw-x)}
+@media (hover:hover) and (pointer:fine){.code .btn-icon:hover{color:var(--cmd-ink);background:var(--cmd-hover)}}
 /* While the link is being created its actions hold their place as quiet placeholders (inert, so nothing in them can
    be reached), so the link arrives without moving anything and the buttons take their real look where they were. */
-.lo-actions.awaiting .btn{color:transparent;background:var(--well-2);border-color:transparent;box-shadow:none;animation:await calc(1200ms * var(--slow)) ease-in-out infinite alternate}
+.lo-actions.awaiting .btn{color:transparent;background:var(--well-2);border-color:transparent;animation:await calc(1200ms * var(--slow)) ease-in-out infinite alternate}
 .lo-actions.awaiting .btn *{visibility:hidden}
 @keyframes await{to{opacity:.55}}
 /* The link arriving (showLink() in app.js): its field and its actions fade up into place. */
 .arrive{animation:arrive var(--d-reveal) var(--ease-out) both}
 #lo-actions.arrive{animation-delay:calc(40ms * var(--slow))}
-@keyframes arrive{from{opacity:0;transform:translateY(4px)}}
-.code .btn-icon{width:44px;min-height:44px;margin:-2px 0}
-/* Every terminal is the dark terminal window of 2.2.0, in both themes: the companion beside the tool, the commands in
-   the CLI dialog and the recipient's "Download in a terminal". Window dots, a title bar, green prompts, each command in
-   a darker row with its output under it. The window redefines the tokens it uses, so its buttons, flags, selection and
-   focus rings read on the dark ground whatever the page theme. Measured on the window's lightest ground (#131d33):
-   lead and notes #9aa8bd 6.96 : 1, output and comments #8a9ab1 5.86 : 1 (6.48 : 1 on a row), prompts #4ade80 9.63 : 1,
-   links and flags #9db9ff 8.65 : 1, commands #f1f5fb 15.3 : 1.
-   One text column at --tw-x: headings, leads, comments, notes, the prompts and the output arrows start on it; the
-   command rows reach --tw-inset from the frame (their fill hangs into the gutter), and the output text starts where the
-   command text does (column plus one prompt character plus the gap). */
-.tw{--tw-x:18px;--tw-inset:10px;--tw-gap:10px;--ink:#f1f5fb;--ink-2:#cbd5e1;--ink-3:#9aa8bd;--tw-faint:#8a9ab1;--tw-green:#4ade80;--accent-ink:#9db9ff;--line:rgb(148 163 184 / .14);--well:rgb(148 163 184 / .1);--tw-row:rgb(7 11 20 / .55);--sel:#343f5b;
-  color-scheme:dark;position:relative;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-panel);background:linear-gradient(180deg,#131d33,#0b1120);color:var(--ink);box-shadow:0 30px 60px -30px rgb(0 0 0 / .6)}
-.tw-bar{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-bottom:1px solid var(--line);background:rgb(7 11 20 / .5)}
-.tw-bar span{flex:none;width:11px;height:11px;border-radius:50%;background:#f87171}
-.tw-bar span:nth-child(2){background:#fbbf24}
-.tw-bar span:nth-child(3){background:#34d399}
-.tw-bar em{margin:0 auto;transform:translateX(-22px);font-style:normal;font-family:var(--mono);font-size:12px;color:var(--tw-faint)}
-.tw-sec{padding:18px 0 4px}
-.tw-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--tw-x)}
-.side .tw-head h2{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.02em}
-.tw-head h2 span{font-family:var(--mono);font-weight:500;color:var(--tw-green)}
-.tw-head>.i{color:var(--tw-faint)}
-.side .tw .lead{margin:4px 0 14px;padding:0 var(--tw-x);font-size:var(--t-small);line-height:20px;color:var(--ink-3)}
-.tw .code{margin:0 var(--tw-inset);padding:4px 4px 4px calc(var(--tw-x) - var(--tw-inset) - 1px);column-gap:var(--tw-gap);border-radius:8px;background:var(--tw-row);border-color:transparent;transition:border-color var(--d-hover) ease}
-.tw .code .ps{padding-top:12px;color:var(--tw-green);font-weight:500}
-.tw .code code{padding:12px 0}
-.tw .code .btn-icon{margin:0}
-.tw .code+.code{margin-top:6px}
-.tw .out{position:relative;margin:8px var(--tw-inset) 14px;padding-left:calc(var(--tw-x) - var(--tw-inset) + 1ch + var(--tw-gap));font-family:var(--mono);font-variant-ligatures:none;font-size:var(--t-xs);line-height:20px;color:var(--tw-faint);white-space:pre-wrap;overflow-wrap:anywhere}
-.tw .out::before{content:'↳';position:absolute;left:calc(var(--tw-x) - var(--tw-inset));color:var(--tw-green)}
-.tw-file{margin-top:6px;border-top:1px solid var(--line)}
-.side .tw-file h2{padding:0 var(--tw-x);font-size:var(--t-lead);line-height:24px}
-.tw-file .lead{margin-bottom:12px}
-.tw-file .code:last-child{margin-bottom:10px}
-/* All CLI options: the terminal glyph of CLI in the header in front (its ink on the text column), the arrow after it
-   nudges on hover. */
-.tw-guide{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 var(--tw-x) 10px;font-size:var(--t-small);font-weight:500;color:var(--accent-ink)}
-.tw-guide .i{width:16px;height:16px}
-.tw-guide .i:first-child{margin-left:-3px}
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}}
+/* A terminal: one text column at --tw-x, where titles, leads, prompts, output and the link start. The brand's field
+   (mode "Marke", the same in both themes) is only the companion's head: its title and the Balken where the headline's
+   line comes in. It redefines the tokens it uses, so its text reads on it whatever the page theme. */
+.tw{--tw-x:24px;--tw-gap:10px;position:relative;min-width:0;border:1px solid var(--line);background:var(--surface)}
+.tw-top{--ink:var(--field-ink);--ink-3:var(--field-ink-2);--sel:var(--field-rule);color-scheme:dark;background:var(--field);color:var(--ink)}
+/* What the window is, as an overline. */
+.tw-bar{padding:16px var(--tw-x) 0}
+.tw-bar em{display:block;font-style:normal;font-family:var(--mono);font-size:var(--t-over);font-weight:500;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+/* The field lies over the frame, so its text column starts 1 px further in than the commands'. */
+.side .tw{--tw-x:23px}
+.side .tw-top{--tw-x:24px}
+.tw-top{position:relative;height:112px;margin:-1px -1px 0}
+.tw-top::before{content:'';position:absolute;top:78px;left:0;width:50%;height:8px;background:var(--signal);transform-origin:left center;animation:connect calc(300ms * var(--slow)) var(--ease-out) 200ms both}
+@keyframes connect{from{transform:scaleX(0)}}
+.side .tw-bar{display:none}
+.tw-head{display:flex;align-items:center;justify-content:space-between;gap:16px;height:78px;padding:4px var(--tw-x) 0}
+.side .tw-head h2{font-size:24px;font-weight:600;line-height:32px;letter-spacing:-.01em;white-space:nowrap}
+.tw-head h2 span{font-family:var(--mono);font-weight:500;letter-spacing:0;color:var(--field-flag)}
+.tw-head>.i{width:24px;height:24px;stroke-width:2;color:var(--ink-3)}
+.side .tw .lead{margin:0;padding:20px var(--tw-x);font-size:var(--t-small);line-height:24px;color:var(--ink-2)}
+.tw-file{border-top:1px solid var(--line)}
+.side .tw-file h2{padding:20px var(--tw-x) 0}
+.side .tw-file .lead{padding:0 var(--tw-x) 16px}
+.tw .code+.code{margin-top:8px}
+/* All CLI options: a link, underlined; the arrow after it nudges on hover. */
+.tw-guide{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin:0 var(--tw-x) 8px;font-size:var(--t-small);font-weight:600;color:var(--accent-ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.tw-guide .i{width:16px;height:16px;stroke-width:3}
+.tw-guide .i:first-child{display:none}
 .tw-guide .go{transition:transform var(--d-base) var(--ease-out)}
+.tw-file .code:last-child{margin-bottom:12px}
 @media (hover:hover) and (pointer:fine){
-  .tw .code:hover{border-color:var(--line)}
-  .tw-guide:hover{color:var(--ink)}
-  .tw-guide:hover .go{transform:translate(2px,-2px)}
+  .tw-guide:hover{text-decoration-thickness:2px}
+  .tw-guide:hover .go{transform:translateX(4px)}
 }
-.steps{list-style:none;display:grid;gap:10px;margin-top:10px;counter-reset:s}
-.steps li{display:grid;grid-template-columns:22px 1fr;font-size:var(--t-meta);line-height:20px;color:var(--ink-2);counter-increment:s}
-.steps li::before{content:counter(s);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.steps{list-style:none;margin-top:12px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:32px 1fr;padding:12px 0;border-top:1px solid var(--line);font-size:var(--t-small);line-height:24px;color:var(--ink-2);counter-increment:s}
+.steps li:last-child{border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);font-family:var(--mono);font-size:var(--t-mono);color:var(--ink-3)}
 .steps strong{color:var(--ink);font-weight:600}
 
 /* ---------- Recent uploads: a departures board. Time left leads each row; live links first; closed rows say why ---------- */
-.recent-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:8px}
-.recent-head h2{font-size:var(--t-h);font-weight:600;line-height:28px}
+.recent-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.recent-head .btn{margin:0 -12px -12px 0}
+.recent-head h2{font-size:var(--t-h);font-weight:600;line-height:36px;letter-spacing:-.01em}
 .rows{list-style:none}
-.row{display:grid;grid-template-columns:112px minmax(0,1fr) auto 44px;align-items:center;gap:4px 16px;min-height:68px;padding:10px 0;border-top:1px solid var(--line)}
-.row-life{display:grid;gap:6px;font-size:var(--t-small);line-height:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-.row-life .bar{height:var(--line-w-list)}
+.row{display:grid;grid-template-columns:152px minmax(0,1fr) auto 44px;align-items:center;gap:4px 24px;min-height:72px;padding:12px 0;border-top:1px solid var(--line)}
+.rows{border-bottom:1px solid var(--line)}
+.row>.btn-icon{justify-self:end;margin-right:-17px}
+.row>.manage{margin-right:-12px}
+.row-life{display:grid;gap:8px;font-size:var(--t-small);line-height:20px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.row-life .bar{height:var(--line-w)}
 .row-main{min-width:0}
 .mid{display:flex;min-width:0;font-weight:600;line-height:21px}
 .mid:dir(rtl){justify-content:flex-end}
@@ -657,7 +694,7 @@ span.value{display:flex;align-items:center;overflow-wrap:anywhere;user-select:al
    16 px left and clipped back to the content edge, so a separator that would start a line is cut off, and none can end
    one. */
 .row-meta{display:flex;flex-wrap:wrap;align-items:center;margin:2px 0 0 -16px;clip-path:inset(0 0 0 16px);font-size:var(--t-meta);line-height:20px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.row-meta .i{width:14px;height:14px;margin:0 2px 0 -2px;color:var(--ink-2)}
+.row-meta .i{width:16px;height:16px;stroke-width:3;margin:0 2px 0 -2px;color:var(--ink-2)}
 .row-meta .on{display:inline-flex;align-items:center;color:var(--ink-2)}
 .row-meta .tag-out{height:20px}
 .row-meta>*{margin-left:16px}
@@ -668,17 +705,21 @@ span.value{display:flex;align-items:center;overflow-wrap:anywhere;user-select:al
 .row.closed .mid,.row.closed .row-meta,.row.closed .row-meta .on{color:var(--ink-3)}
 .manage .i{display:none;transform:rotate(-90deg)}
 
-/* ---------- Popover menus (copy, expiry, theme): they grow out of their trigger ---------- */
-.menu{position:fixed;inset:auto;margin:0;min-width:220px;max-width:min(340px,calc(100vw - 24px));padding:6px;border:1px solid var(--menu-line);border-radius:var(--r-well);background:var(--menu);color:var(--ink);box-shadow:var(--shadow-pop);
-  transform-origin:var(--origin,top right);
-  transition:opacity var(--d-swap) var(--ease-out),transform var(--d-swap) var(--ease-out),overlay var(--d-swap) allow-discrete,display var(--d-swap) allow-discrete}
-.menu:not(:popover-open){opacity:0;transform:scale(.96)}
-@starting-style{.menu:popover-open{opacity:0;transform:scale(.96)}}
+/* ---------- Popover menus (copy, expiry, theme, language): cut open from the edge at their trigger (guide 07.5: a hard edge
+   instead of a crossfade, and only dialogs scale); theme.js sets --cut to the side the menu opens to ---------- */
+.menu{position:fixed;inset:auto;margin:0;min-width:240px;max-width:min(360px,calc(100vw - 24px));padding:7px;border:1px solid var(--menu-line);background:var(--menu);color:var(--ink);
+  clip-path:inset(0);transition:clip-path var(--d-slide) var(--ease-out),overlay var(--d-slide) allow-discrete,display var(--d-slide) allow-discrete}
+.menu:not(:popover-open){clip-path:inset(var(--cut,0 0 100%));transition-duration:var(--d-base)}
+@starting-style{.menu:popover-open{clip-path:inset(var(--cut,0 0 100%))}}
 .menu.instant{transition:none}
-.menu-item{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border-radius:8px;text-align:left;font-size:var(--t-ui);line-height:20px;color:var(--ink)}
-.menu-item .i{width:18px;height:18px;color:var(--ink-3)}
+#lang-menu{--cut:100% 0 0} /* in the footer, so it opens upwards the first time too */
+.menu-item{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;text-align:left;font-size:var(--t-ui);line-height:20px;color:var(--ink)}
+.menu-item .i{width:20px;height:20px;color:var(--ink-3)}
 .menu-item small{display:block;margin-top:1px;font-size:var(--t-meta);line-height:20px;color:var(--ink-3);white-space:normal}
 .menu-item small.v{font-family:var(--mono);font-variant-ligatures:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The copy menu has no checks, so its previews get that column too. */
+#copy-menu .menu-item{grid-template-columns:20px minmax(0,1fr)}
+#copy-menu .menu-item>:last-child{display:none}
 .menu-item .on{visibility:hidden;color:var(--accent-ink)}
 .menu-item[aria-checked="true"] .on{visibility:visible}
 .menu-item:disabled{color:var(--ink-3)}
@@ -689,183 +730,244 @@ span.value{display:flex;align-items:center;overflow-wrap:anywhere;user-select:al
 /* The language menu (footer): a quiet trigger with the language's own name, a menu like the theme menu whose items are
    links to the page in each language, with its code where the theme menu has an icon. */
 a.menu-item{text-decoration:none}
-.menu-item .lang-code{font-size:11px;font-weight:600;line-height:20px;letter-spacing:.04em;text-align:center;color:var(--ink-3)}
-.site-footer .lang-trigger{gap:6px;padding:0 8px;margin:0 -8px;font-weight:400;color:var(--ink-2)}
-.site-footer .lang-trigger .i{width:16px;height:16px}
+.menu-item .lang-code{font-family:var(--mono);font-size:12px;font-weight:500;line-height:20px;letter-spacing:.08em;text-align:center;color:var(--ink-3)}
+.site-footer .lang-trigger{gap:8px;padding:0 8px;margin:0 -8px;font-size:var(--t-meta);font-weight:400;line-height:20px;color:var(--ink-2)}
+.site-footer .lang-trigger .i{width:16px;height:16px;stroke-width:3}
 @media (hover:hover) and (pointer:fine){.site-footer .lang-trigger:hover{color:var(--ink)}}
 /* A translated privacy page says that the English one is binding. */
-.binding{margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-ctl);color:var(--ink-2)}
+.binding{margin-top:24px;padding:12px 16px;background:var(--well);font-size:var(--t-small);line-height:24px;color:var(--ink-2)}
 .binding a{color:inherit}
 
 /* ---------- Toast: enters and leaves through the bottom edge; transitions, so rapid repeats retarget ---------- */
-.toast{position:fixed;inset:auto auto 24px 50%;margin:0;translate:-50% 0;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);width:max-content;padding:10px 10px 10px 16px;border:1px solid var(--toast-line);border-radius:var(--r-well);background:var(--toast-bg);color:var(--toast-ink);box-shadow:var(--shadow-pop);font-size:var(--t-small);line-height:20px;
+.toast{position:fixed;inset:auto auto 24px 50%;margin:0;translate:-50% 0;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);width:max-content;padding:10px 10px 10px 16px;border:1px solid var(--toast-line);background:var(--toast-bg);color:var(--toast-ink);font-size:var(--t-small);line-height:20px;
   transition:opacity var(--d-base) var(--ease-out),transform var(--d-base) var(--ease-out),overlay var(--d-base) allow-discrete,display var(--d-base) allow-discrete}
 .toast:not(:popover-open){display:none;opacity:0;transform:translateY(8px);transition-duration:var(--d-swap)}
 @starting-style{.toast:popover-open{opacity:0;transform:translateY(8px)}}
-.toast .i{width:18px;height:18px;color:var(--ok-bar)}
+.toast .i{width:20px;height:20px;color:var(--toast-ink)}
 .toast>span{min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
-.toast button{flex:none;min-height:44px;margin:-6px 0;padding:0 12px;border-radius:8px;color:var(--toast-action);font-weight:600}
+.toast button{flex:none;min-height:44px;margin:-6px 0;padding:0 12px;color:var(--toast-action);font-weight:600}
 .toast:not(:has(button:not([hidden]))){padding-right:16px}
 
 /* ---------- Dialog: a centred modal on wide screens, a bottom sheet on phones ---------- */
-.modal{width:min(420px,calc(100% - 32px));max-height:calc(100svh - 32px);padding:24px;border:1px solid var(--line);border-radius:var(--r-panel);background:linear-gradient(180deg,var(--surface-top),var(--surface-bottom));color:var(--ink);box-shadow:var(--shadow-dialog);
+.modal{width:min(420px,calc(100% - 32px));max-height:calc(100svh - 32px);padding:31px;border:1px solid var(--modal-line);background:var(--surface);color:var(--ink);
   opacity:1;transform:none;
-  transition:opacity var(--d-base) var(--ease-out),transform var(--d-base) var(--ease-out),overlay var(--d-base) allow-discrete,display var(--d-base) allow-discrete}
-.modal:not([open]){opacity:0;transform:scale(.96);transition-duration:var(--d-swap)}
+  transition:opacity var(--d-sheet) var(--ease-out),transform var(--d-sheet) var(--ease-out),overlay var(--d-sheet) allow-discrete,display var(--d-sheet) allow-discrete}
+.modal:not([open]){opacity:0;transform:scale(.96);transition-duration:var(--d-base)}
 @starting-style{.modal[open]{opacity:0;transform:scale(.96)}}
-.modal::backdrop{background:var(--scrim);opacity:1;transition:opacity var(--d-base) ease,overlay var(--d-base) allow-discrete,display var(--d-base) allow-discrete}
+.modal::backdrop{background:var(--scrim);opacity:1;transition:opacity var(--d-base) var(--ease-out),overlay var(--d-base) allow-discrete,display var(--d-base) allow-discrete}
 .modal:not([open])::backdrop{opacity:0}
 @starting-style{.modal[open]::backdrop{opacity:0}}
-.modal h2{font-size:var(--t-h);font-weight:600;line-height:28px}
+.modal h2{font-size:var(--t-h);font-weight:600;line-height:36px;letter-spacing:-.01em}
 .modal p{margin-top:8px;color:var(--ink-2)}
 .modal p strong{color:var(--ink);overflow-wrap:anywhere}
-.modal .custom{padding-top:16px}
 .modal .form-error{margin-top:12px}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
-/* The X's ink (4 px inside its 18 px glyph, 17 px inside the 44 px target) ends on the content edge the tabs and the
-   window end on: 24 px padding on wide screens; on phones (16 px) the target meets the sheet's edge, 1 px short. */
-.modal-x{position:absolute;top:12px;right:7px}
-/* The CLI guide: the same commands in theme colours, no window chrome. */
-.cli-modal{width:min(640px,calc(100% - 32px))}
+/* The X's ink (13 px inside its 44 px target) ends on the content edge, level with the title. */
+.modal-x{position:absolute;top:27px;right:13px}
+.cli-modal{width:min(720px,calc(100% - 32px))}
 .cli-modal h2{padding-right:44px}
-.cli-tabs{display:flex;gap:4px;margin-top:16px;padding:3px;border-radius:var(--r-well);background:var(--well);overflow-x:auto;scrollbar-width:none}
-.cli-tabs [role="tab"]{flex:1;min-height:44px;padding:0 12px;border-radius:9px;font-size:var(--t-small);font-weight:500;color:var(--ink-2);white-space:nowrap}
-.cli-tabs [aria-selected="true"]{background:var(--btn-2);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0 / .08)}
-/* The commands sit in the terminal window under the tabs; each panel ends with its note under a rule. */
-.cli-window{margin-top:14px;border-radius:var(--r-well);box-shadow:0 24px 50px -30px rgb(0 0 0 / .6)}
+/* Tabs as the guide draws them (05.2): labels on a hairline, the 4 px bar under the active one. */
+.cli-tabs{display:flex;gap:32px;margin-top:20px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.cli-tabs [role="tab"]{position:relative;flex:none;min-height:48px;font-size:var(--t-ui);font-weight:600;color:var(--ink-2);white-space:nowrap}
+.cli-tabs [role="tab"]::after{content:'';position:absolute;inset:auto 0 0;height:4px}
+.cli-tabs [role="tab"]:focus-visible{outline-offset:-2px}
+.cli-tabs [aria-selected="true"]{color:var(--ink)}
+.cli-tabs [aria-selected="true"]::after{background:var(--accent)}
+@media (hover:hover) and (pointer:fine){.cli-tabs [aria-selected="false"]:hover{color:var(--ink)}.cli-tabs [aria-selected="false"]:hover::after{background:var(--track)}}
+/* The commands sit in the field under the tabs; each panel ends with its note under a rule. */
+.cli-window{margin-top:24px}
 /* Every tab's panel sits in the same grid cell and the hidden ones keep their space (visibility), so the window is as tall
    as the tallest tab at every width and switching never changes the dialog's height. The note stays at the bottom. */
 .cli-panels{display:grid}
-.cli-panel{grid-area:1/1;display:flex;flex-direction:column;padding-top:16px;visibility:hidden}
+.cli-panel{grid-area:1/1;display:flex;flex-direction:column;padding-top:20px;visibility:hidden}
 .cli-panel.active{visibility:visible}
-.cli-panel>:has(+ .cli-note){margin-bottom:14px}
-/* Flex items keep both margins, so the space an output leaves before the next comment is set to what block layout gave. */
-.cli-panel>.out+.cli-comment{margin-top:6px}
-.cli-panel:focus-visible{outline-offset:-2px;border-radius:0 0 var(--r-well) var(--r-well)}
-.cli-window .cli-comment{margin:20px var(--tw-x) 8px;font-family:var(--mono);font-size:var(--t-xs);line-height:18px;color:var(--tw-faint)}
+.cli-panel>.code:has(+ .cli-note){margin-bottom:20px}
+.cli-panel>.out+.cli-comment{margin-top:4px}
+.cli-panel:focus-visible{outline-offset:-2px}
+.cli-window .cli-comment{margin:20px var(--tw-x) 10px;font-family:var(--mono);font-size:var(--t-mono);line-height:20px;color:var(--ink-3)}
 .cli-window .cli-comment:first-child{margin-top:0}
-.cli-window .cli-note{margin-top:auto;padding:14px var(--tw-x) 16px;border-top:1px solid var(--line);font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
-.cli-note code{font-family:var(--mono);font-size:var(--t-xs);color:var(--ink-2)}
+.cli-window .cli-note{margin-top:auto;padding:16px var(--tw-x) 20px;border-top:1px solid var(--line);font-size:var(--t-meta);line-height:20px;color:var(--ink-3);text-wrap:pretty}
+.cli-note code{font-size:var(--t-mono);color:var(--ink)}
 @media (max-width:560px){
-  .modal{width:100%;max-width:none;margin:auto 0 0;border-radius:var(--r-panel) var(--r-panel) 0 0;border-bottom:0;padding:24px 16px calc(16px + env(safe-area-inset-bottom));
-    transition:transform var(--d-sheet) var(--ease-drawer),opacity var(--d-swap) ease,overlay var(--d-sheet) allow-discrete,display var(--d-sheet) allow-discrete}
+  .modal{width:100%;max-width:none;margin:auto 0 0;border-bottom:0;padding:23px 15px calc(16px + env(safe-area-inset-bottom));
+    transition:transform var(--d-sheet) var(--ease-out),opacity var(--d-swap) var(--ease-out),overlay var(--d-sheet) allow-discrete,display var(--d-sheet) allow-discrete}
   .modal:not([open]){opacity:1;transform:translateY(100%);transition-duration:var(--d-base)}
   @starting-style{.modal[open]{opacity:1;transform:translateY(100%)}}
-  .modal-x{right:0}
+  .modal-x{top:19px;right:-3px}
+  .cli-tabs{gap:16px}
+  .cli-tabs [role="tab"]{font-size:var(--t-small)}
   .modal-x:focus-visible{outline-offset:-2px} /* the sheet clips at its edge, so the ring stays inside the target */
   .modal-actions{flex-direction:column-reverse}
   .modal-actions .btn{width:100%;min-height:48px}
 }
 
-/* ---------- Plain pages: report (a form in a panel) and privacy (a reading page, no card, 65 to 75 characters) ---------- */
-.plain{display:grid;grid-template-columns:minmax(0,600px);justify-content:center;align-content:start;padding:32px 0 64px}
-.plain .panel{padding:28px}
-/* The report form's title sits in its panel: a step under the reading page's title (--t-page), far under the home headline. */
-.plain h1{font-size:var(--t-form);font-weight:700;line-height:32px;letter-spacing:-.02em}
-.plain .lead{margin-top:8px;font-size:var(--t-lead);line-height:24px;color:var(--ink-2);text-wrap:pretty}
-.f{margin-top:22px}
-.f>label,.f>legend{display:block;margin-bottom:8px;padding:0;font-weight:600}
+/* ---------- Plain pages: report (a form) and privacy (a reading page). Both stand on the home page's columns: the title
+   and what the page is about on the left, five columns; the form or the text on the right, seven. No card, no colour
+   field: these are the quiet pages. ---------- */
+.read>article{display:grid;grid-template-columns:var(--col-5) minmax(0,1fr);column-gap:24px;align-items:start}
+.plain,.read{padding:48px 0 96px}
+.plain .panel{padding:0;border:0;background:none}
+#report-view{display:grid;grid-template-columns:var(--col-5) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:24px}
+#report-view>:not(form){grid-column:1;max-width:400px}
+/* The first label's capitals start level with the title's. */
+#report-form{grid-area:1/2/-1/3;margin-top:6px}
+.read-body{margin-top:4px}
+#report-form>.f:first-child{margin-top:0}
+/* Received: on the same columns, what happened on the left, the case number and what follows on the right. */
+.done{display:grid;grid-template-columns:var(--col-5) minmax(0,1fr);column-gap:24px;align-items:start}
+.done>*{grid-column:2;justify-self:start}
+.done>.tile{grid-area:1/1}
+.done>.done-h{grid-area:2/1/span 5}
+.done>.case{justify-self:stretch;margin-top:0}
+.plain h1,.read h1{font-size:var(--t-title);font-weight:700;line-height:64px;letter-spacing:-.02em;text-wrap:balance}
+.plain .done h1{font-size:var(--t-page);line-height:48px}
+.plain .lead,.read .lead{margin-top:16px;font-size:var(--t-intro);line-height:28px;color:var(--ink-2);text-wrap:pretty}
+.f{margin-top:24px}
+.f>label,.f>legend{display:block;margin-bottom:8px;line-height:24px;padding:0;font-weight:600}
 .opt-word{font-weight:400;color:var(--ink-3)}
-.input{display:block;width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--field-line);border-radius:var(--r-ctl);background:var(--surface);font-size:16px;line-height:22px;transition:border-color var(--d-hover) ease,box-shadow var(--d-hover) ease}
-.input:focus{outline:none;border-color:var(--accent-ink);box-shadow:0 0 0 1px var(--accent-ink)}
+.input{display:block;width:100%;min-height:48px;padding:12px 14px;border:2px solid var(--field-line);background:var(--surface);font-size:16px;line-height:22px;transition:border-color var(--d-hover) var(--ease-out)}
+.input:focus{outline:2px solid var(--accent-ink);outline-offset:2px}
 .input::placeholder{color:var(--ink-3)}
 textarea.input{min-height:120px;resize:vertical}
 .input[aria-invalid="true"]{border-color:var(--danger)}
-.input[aria-invalid="true"]:focus{box-shadow:0 0 0 1px var(--danger)}
 .hint-row{display:flex;justify-content:space-between;gap:12px}
 .hint-row .hint:last-child{flex:none}
 .hint-row .over{color:var(--danger)}
 /* The details' minimum: a ring until it is reached, then a tick in the "works" green. The icons' ink starts on the text
    column. */
 .minimum{display:flex;align-items:center;gap:6px;margin-top:2px}
-.minimum .i{width:16px;height:16px;margin-left:-3px}
+.minimum .i{width:16px;height:16px;stroke-width:3;margin-left:-3px}
 .minimum .i+.i,.minimum.met .i:first-child{display:none}
 .minimum.met .i+.i{display:inline-block}
 .minimum.met{color:var(--ok)}
-.ferr{display:flex;align-items:flex-start;gap:6px;margin-top:6px;font-size:var(--t-meta);line-height:20px;color:var(--danger)}
-.ferr .i{width:14px;height:14px;margin:3px 0 0 -1px}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.ferr{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:var(--t-small);color:var(--danger)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
 .choice{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
-.choice input,.consent input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--accent)}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-.consent{display:flex;align-items:flex-start;gap:10px;min-height:44px;margin-top:22px;cursor:pointer;color:var(--ink)}
-.consent input{margin-top:2px}
-.form-alert{display:flex;align-items:center;gap:6px;margin-top:16px;font-size:var(--t-small);color:var(--danger)}
-.form-alert .i{width:14px;height:14px;margin-left:-1px}
-.plain .form-error{margin-top:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.consent{display:flex;align-items:flex-start;gap:10px;min-height:44px;margin-top:24px;cursor:pointer;color:var(--ink)}
+.form-alert{display:flex;align-items:center;gap:8px;margin-top:24px;font-size:var(--t-small);color:var(--danger)}
 .plain .form-error:focus{outline:none}
-.plain .btn-lg{margin-top:20px}
+.plain .btn-lg{margin-top:24px}
 /* Cloudflare Turnstile (report form, only when the Worker sets a site key): flexible 65 px wide widget, compact below 300 px. */
-.human{margin-top:22px}
+.human{margin-top:24px}
 .human>div:first-child{min-height:65px}
 .case{display:flex;align-items:center;gap:12px;margin-top:16px}
 .case .joined{flex:1}
 .done-h{margin-top:16px}
 .done .text{margin-top:16px;color:var(--ink-2);text-wrap:pretty}
 .done>.btn{margin-top:24px}
-.read{display:grid;grid-template-columns:minmax(0,680px);justify-content:center;align-content:start;padding:32px 0 72px}
-.read h1{font-size:var(--t-page);font-weight:700;line-height:38px;letter-spacing:-.02em}
-.read .lead{margin-top:8px;font-size:var(--t-intro);line-height:28px;color:var(--ink-2);max-width:62ch}
-.read .toc{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:20px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);list-style:none}
-.read .toc a{display:inline-flex;align-items:center;min-height:44px;font-size:var(--t-small);color:var(--ink-2);text-decoration:none}
-@media (hover:hover) and (pointer:fine){.read .toc a:hover{color:var(--ink)}}
-.read h2{margin-top:40px;font-size:var(--t-h);font-weight:600;line-height:28px;letter-spacing:-.01em;scroll-margin-top:24px}
-.read p,.read li{max-width:70ch;font-size:var(--t-lead);line-height:26px;color:var(--ink);text-wrap:pretty}
-.read p{margin-top:12px}
-.read ul{margin-top:12px;padding-left:22px;display:grid;gap:8px}
-.read li::marker{color:var(--ink-3)}
+/* The contents stay beside the text while it is read, where the window is high enough to show all of them. */
+.read-head{max-width:400px}
+@media (min-width:1001px) and (min-height:780px){.read-head{position:sticky;top:24px}}
+.read .toc{margin:32px 0 0;padding:0;list-style:none;border-bottom:1px solid var(--line)}
+.read .toc a{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:var(--t-small);line-height:24px;color:var(--ink-2);text-decoration:none}
+@media (hover:hover) and (pointer:fine){.read .toc a:hover{color:var(--ink);text-decoration:underline}}
+.read h2{margin-top:64px;font-size:var(--t-h);font-weight:600;line-height:36px;letter-spacing:-.01em;scroll-margin-top:24px}
+.read-body>h2:first-child{margin-top:0}
+.read-body p,.read-body li{max-width:68ch;font-size:var(--t-ui);line-height:28px;color:var(--ink);text-wrap:pretty}
+.read-body p{margin-top:12px}
+.read-body ul{margin-top:12px;padding-left:20px;display:grid;gap:8px}
+.read-body code{font-size:var(--t-mono)}
+.read-body li::marker{color:var(--ink-3)}
 .read a{color:var(--accent-ink)}
 
 /* ---------- View transitions (file chosen, Upload to link, back to start, unlock). Only the named groups morph. The
-   rest of the page (root) switches at once: its new picture is live, so the transitions inside it (the Upload label,
-   a reveal) still play, and it covers the whole screen from the first frame. A crossfade of the page let it show
-   through to the empty canvas behind whenever the two pictures didn't add up to one, which they didn't: a blink of the
-   whole page (measured: the unchanged header lost half its brightness in the dark theme). No blur anywhere, so slow
-   phones don't composite a blurred full screen. ---------- */
+   rest of the page (root) is not captured: it switches at once and stays the live page, so the transitions inside it (the
+   Upload label, a reveal) still play and it takes clicks from the first frame. A captured page takes none until the
+   transition ends, and neither does what lies under the transition's layer, which covers the screen: whoever chose a file
+   and at once an option clicked into nothing for 300 ms. Not capturing it also leaves out the crossfade of the whole page,
+   which let the canvas behind show through as a blink. No blur anywhere, so slow phones don't composite a blurred full
+   screen. ---------- */
+:root{view-transition-name:none}
+::view-transition{pointer-events:none}
 ::view-transition-group(*){animation-duration:var(--d-morph);animation-timing-function:var(--ease-out)}
-::view-transition-old(root){animation:none;opacity:0}
-::view-transition-new(root){animation:none;mix-blend-mode:normal}
-::view-transition-group(linkobj){border-radius:var(--r-well);overflow:clip}
+::view-transition-group(linkobj){overflow:clip}
 ::view-transition-old(linkobj),::view-transition-new(linkobj){height:100%;object-fit:none;object-position:top left}
-::view-transition-old(linkobj){animation:vt-out calc(100ms * var(--slow)) ease both}
+::view-transition-old(linkobj){animation:vt-out calc(100ms * var(--slow)) var(--ease-out) both}
 ::view-transition-new(linkobj){animation:vt-in calc(200ms * var(--slow)) var(--ease-out) calc(60ms * var(--slow)) both}
-::view-transition-group(filecard){border-radius:var(--r-well);overflow:clip}
+::view-transition-group(filecard){overflow:clip}
 ::view-transition-old(filecard),::view-transition-new(filecard){height:100%;object-fit:none;object-position:center}
 @keyframes vt-out{to{opacity:0}}
 @keyframes vt-in{from{opacity:0}}
-#create-button,#lo{view-transition-name:linkobj}
+/* Upload and the link object are one group only in the morph between them (morph() in app.js). */
+.home[data-linking] #create-button,.home[data-linking] #lo{view-transition-name:linkobj}
 #dropzone,#chosen-file{view-transition-name:filecard}
+
+/* ---------- Low windows (a 13-inch laptop): the picture stands beside the words, so the whole tool still fits ---------- */
+@media (min-width:1001px) and (max-height:879px){
+  .drop{min-height:120px;padding:20px 22px}
+  .drop>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-items:center}
+  .drop-art{grid-row:1/3;width:136px;height:48px;margin:0}
+  .drop h3{align-self:end}
+  .drop p{align-self:start}
+}
+/* Lower still: tighter gaps, so at 720 px the whole form fits once a file is chosen. */
+@media (min-width:1001px) and (max-height:760px){
+  .home{padding-top:16px}
+  .intro{margin-bottom:16px}
+  .opts,.opt-group,.footnote{margin-top:16px}
+}
 
 /* ---------- Narrower screens ---------- */
 @media (max-width:1000px){
-  .home{grid-template-columns:minmax(0,600px);grid-template-rows:none;grid-template-areas:"intro" "tool" "recent" "side";justify-content:center}
-  .side{margin-top:48px;padding-top:0}
+  /* Stacked (guide 09.5): the headline on one line, no connecting line, the Balken 4 px inside the field, between the
+     overline and the title, across the text column. */
+  /* The page is as wide as the tool, so header, headline, panel, field and footer share their edges. */
+  .shell{width:min(100% - 64px,662px)}
+  .home{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"intro" "tool" "recent" "side";justify-content:center}
+  .intro{display:block}
+  .intro .now{display:inline}
+  .intro::after{display:none}
+  .intro p{margin:12px 0 0;font-size:var(--t-intro);line-height:28px}
+  .side{margin-top:64px}
+  .side .tw-bar{display:block}
+  .tw-top::before{top:52px;left:var(--tw-x);right:var(--tw-x);width:auto;height:4px}
+  .tw-head{height:auto;padding:36px var(--tw-x) 0}
+  .tw-top{height:auto;padding-bottom:20px}
+  .site-footer{grid-template-columns:minmax(0,1fr)}
+  .read>article,#report-view{grid-template-columns:minmax(0,1fr)}
+  #report-form{grid-area:auto;margin-top:32px}
+  #report-view>:not(form),.read-head{max-width:none}
+  .read-head{margin-bottom:48px}
+  .read-body{margin-top:0}
+  .read .toc{display:flex;flex-wrap:wrap;gap:0 20px;border-top:1px solid var(--line)}
+  .read .toc a{border:0}
+  .done{display:block}
+  .done>.case{margin-top:16px}
 }
 @media (max-width:560px){
   .shell{width:calc(100% - 32px)}
   .site-header{height:64px}
+  .home{--h:40px;--lh:44px}
   .intro{margin-bottom:20px}
-  .intro h1{font-size:var(--t-title-sm)}
-  .intro p{margin-top:8px;font-size:17px;line-height:26px}
+  .intro p{margin-top:8px;font-size:16px;line-height:24px}
   /* Once the upload starts, the link leads: the promise steps aside on phones. */
   .home:not([data-view="setup"]) .intro{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .home{padding-top:8px}
-  .panel{padding:16px;border-radius:16px}
-  .drop{min-height:136px;padding:16px 20px}
-  .drop-art{width:56px;height:52px;margin-bottom:8px}
-  .opts{margin-top:18px}
-  .legend{margin-bottom:8px}
-  /* The toggles drop their icons, so the three stay on one line (12 px padding down to 381 px, 8 px below that). */
-  .opt-group{margin-top:18px;padding-bottom:14px}
-  .opt-toggle{--opt-pl:12px;--opt-pr:12px}
+  .home{padding:8px 0 64px}
+  .panel{--inset:15px}
+  .drop{min-height:136px;padding:18px}
+  .drop::after{padding:18px}
+  .drop-art{width:102px;height:36px;margin-bottom:16px}
+  .drop h3{font-size:16px;line-height:24px}
+  .drop p{margin-top:4px}
+  .opts{margin-top:20px}
+  /* The toggles drop their icons, so the three stay on one line at 390 px in German, English and Spanish; where the
+     words are longer they wrap, and each row still fills the width. One that is on carries its check in the corner over
+     the words, a filled square like a ticked checkbox: a form, not only a colour (guide 07.2), without taking room. */
+  .opt-group{margin-top:20px}
+  .opt-toggles{gap:6px}
+  .opt-toggle{--opt-pl:7px;--opt-pr:7px}
   .opt-face{letter-spacing:-.01em}
-  .opt-ico{display:none}
+  .opt-ico{position:absolute;top:-1px;right:-1px;width:14px;height:14px;background:var(--accent);color:var(--on-accent);opacity:0;transition:opacity var(--d-swap) var(--ease-out)}
+  .opt-toggle input:checked+.opt-face .opt-ico{opacity:1}
+  .opt-ico>.i{width:10px;height:10px;stroke-width:4.8}
+  .opt-ico>.i:first-child{display:none}
   .opt-pad{padding:12px 14px 14px}
   .opt-pad>:not(.opt-title){margin-left:0}
   .resume-key{margin-top:4px}
-  .footnote{margin-top:10px}
-  .seg-row span{letter-spacing:-.01em}
-  .lo{padding:14px}
+  .footnote{margin-top:16px}
+  .seg-row span,.opt-face{font-size:13px;letter-spacing:0}
+  .lo{padding:15px}
   .lo-meter{display:grid;grid-template-columns:minmax(0,1fr) auto}
   .lo-meter>p{display:contents}
   .mt-main{grid-area:1/1;align-self:baseline}
@@ -876,35 +978,49 @@ textarea.input{min-height:120px;resize:vertical}
   .lo-actions>.btn-secondary{flex:1 1 0}
   /* With end-to-end encryption, the visible "Send the key separately" rows replace the menu on phones. */
   .lo.e2ee .btn-chev{display:none}
-  .lo.e2ee .split>.btn:first-child{border-radius:var(--r-ctl)}
-  /* One thumb: once a file is chosen, Upload stays at the bottom of the screen until the panel ends. */
-  .home[data-view="setup"][data-file] .go-dock{position:sticky;bottom:0;z-index:5;margin:12px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-radius:0 0 16px 16px;background:var(--surface-bottom)}
-  .kb-open .home[data-view="setup"][data-file] .go-dock{position:static;margin:12px 0 0;padding:0;border:0}
-  :root:has(.home[data-view="setup"][data-file]){scroll-padding-bottom:96px}
-  .plain .panel{padding:20px}
-  .plain,.read{padding-top:12px}
-  .read .lead{font-size:var(--t-lead);line-height:26px}
+  .private-actions .btn{flex:1 1 100%}
+  .plain,.read{padding:12px 0 64px}
+  .plain h1,.read h1{font-size:var(--t-page);line-height:48px}
+  .plain .lead,.read .lead{margin-top:8px;font-size:var(--t-ui);line-height:24px}
+  .side,.recent{margin-top:48px}
+  .tw{--tw-x:16px}
+  .side .tw{--tw-x:15px}
+  .side .tw-top{--tw-x:16px}
+  .cut .art,.tool .cut .art{top:calc(50% - 72px);top:round(down,calc(50% - 72px),1px);left:calc(50% - 188px);width:376px;height:144px}
+  .cut .beam{stroke-width:4}
+  /* The words and the button come first, the picture under them. */
+  .home[data-view="gone"] .tool{display:flex;flex-direction:column}
+  .tool .cut{order:1;height:168px;margin:20px 0 0}
+  .side .tw-head h2{white-space:normal}
+  .site-footer{gap:0;padding:24px 0 32px}
+  .site-footer nav{margin-top:8px}
+  .site-footer .lang-trigger{margin-right:0} /* its overhang made the page scroll sideways at 320 px */
+  .site-footer .yutt{gap:24px;margin-top:40px}
   .choices,.pair{grid-template-columns:1fr}
   .row{grid-template-columns:minmax(0,1fr) 44px 44px;gap:2px 8px}
   .row>.row-life{display:none}
   .row-meta .life-inline{display:inline}
-  .row-main>.bar{display:block;height:var(--line-w-list);margin-top:8px}
-  .manage{width:44px;padding:0}
+  .row-main>.bar{display:block;height:var(--line-w);margin-top:8px}
+  .row>.manage{width:44px;margin-right:-4px;padding:0}
+  .row>.btn-icon{margin-right:-14px}
   .manage .manage-l{display:none}
   .manage .i{display:inline-block}
   .recent-head{align-items:flex-start;flex-direction:column;gap:4px}
-  .recent-head .btn{margin-left:-10px}
+  .recent-head .btn{margin:0 0 0 -12px}
 }
-/* "Encryption" stays on the first line down to 360 px: the three toggles take 287 of the 294 px there, 7 to spare for
-   other text rendering. Below that they may wrap, 8 px apart, so their targets never overlap. */
-@media (max-width:380px){
-  .opt-toggle{--opt-pl:8px;--opt-pr:8px}
-}
+@media (max-width:374px){.header-nav{gap:0}.header-nav .btn-quiet{padding:0 8px}}
 /* Forced colours drop the fill (and phones the icons), so a toggle that is on keeps a 2 px Highlight border instead.
-   Chromium forces the text colour but not an SVG icon's own colour, so the icons take the forced text colour too:
-   otherwise the white check sat white on white in a light high-contrast theme. */
+   Chromium forces the text colour but not an SVG icon's own colour, so the icons take the forced text colour too. */
 @media (forced-colors:active){
+  .check input,.choice input,.consent input{appearance:auto}
   .opt-face::before{display:none}
+  .seg-pill{border:2px solid Highlight}
+  .tw,.lo{border:1px solid CanvasText}
+  .tw-top{margin:0}
+  .bar>i,.seg-pill::after{background:Highlight}
+  .art{--art-edge:CanvasText;--art-sheet:Canvas;--art-node:CanvasText;--art-glyph:Canvas}
+  .cut{border:1px solid CanvasText}
+  .cut .beam{stroke:CanvasText}
   .opt-toggle input:checked+.opt-face{border:2px solid Highlight;padding:0 calc(var(--opt-pr) - 1px) 0 calc(var(--opt-pl) - 1px)}
   .opt-ico>.i,.opt-toggle input:checked+.opt-face .i,.opt-toggle:hover input:not(:checked)+.opt-face .i{color:CanvasText}
 }
@@ -912,33 +1028,27 @@ textarea.input{min-height:120px;resize:vertical}
 /* ---------- Reduced motion: gentler, not zero. Opacity and colour stay (150 ms at most); travel, scale and drawing go ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .btn:active:not(:disabled),.drop:has(.drop-picker:active),.split:has(>.btn:first-child:active:not(:disabled)){transform:none}
-  .split>.btn-chev:active:not(:disabled) .i{scale:none}
-  .swap>[data-off]{transform:none;filter:none}
+  .tw-top::before{animation:none}
+  .swap>[data-off]{transform:none}
   .seg-pill,.seg-on{transition:none}
-  .opt-toggle input:active+.opt-face{transform:none}
-  .opt-ico>.i,.opt-ico>.i+.i,.opt-toggle input:checked+.opt-face .i:first-child{transform:none;filter:none}
-  .opt-face::before{transition-duration:calc(150ms * var(--slow))}
-  .opt-box,.opt-more.any .opt-box{transition:border-color calc(120ms * var(--slow)) ease,visibility 0s}
+  .opt-face::before{transition:none}
+  .opt-box,.opt-more.any .opt-box{transition:border-color calc(120ms * var(--slow)) var(--ease-out),visibility 0s}
   .reveal,.reveal.open{transition:none}
-  .reveal>div,.reveal.open>div{transform:none;transition:opacity calc(120ms * var(--slow)) ease,visibility 0s}
-  .enter{transition:opacity calc(150ms * var(--slow)) ease;transition-delay:0s}
+  .reveal>div,.reveal.open>div{transform:none;transition:opacity calc(120ms * var(--slow)) var(--ease-out),visibility 0s}
+  .enter{transition:opacity calc(150ms * var(--slow)) var(--ease-out);transition-delay:0s}
   @starting-style{.enter{transform:none}}
-  .menu,.menu:not(:popover-open){transform:none}
-  @starting-style{.menu:popover-open{transform:none}}
+  .menu{transition:none}
   .toast:not(:popover-open){transform:none}
   @starting-style{.toast:popover-open{transform:none}}
-  .modal,.modal:not([open]){transform:none;transition:opacity calc(150ms * var(--slow)) ease,overlay calc(150ms * var(--slow)) allow-discrete,display calc(150ms * var(--slow)) allow-discrete}
+  .modal,.modal:not([open]){transform:none;transition:opacity calc(150ms * var(--slow)) var(--ease-out),overlay calc(150ms * var(--slow)) allow-discrete,display calc(150ms * var(--slow)) allow-discrete}
   .modal:not([open]){opacity:0}
   @starting-style{.modal[open]{transform:none;opacity:0}}
-  .code code .flag.new{animation:none}
+  .code .flag.new{animation:none}
   .tw-guide .go{transition:none}
   .tw-guide:hover .go{transform:none}
-  .split>.btn-chev .i{transition:none}
   .tick path{transition:none}
   .arrive{animation-name:vt-in;animation-duration:calc(150ms * var(--slow))}
   .lo-actions.awaiting .btn,.url.waiting::after{animation:none}
-  .keysplit-toggle .chev{transition:none}
   ::view-transition-group(*){animation:none}
   ::view-transition-old(*),::view-transition-new(*){animation-duration:calc(150ms * var(--slow))}
   /* The named groups set their own timing above, which outranks the (*) rule. */

@@ -89,7 +89,7 @@ describe('Cloudflare Access on the admin host', () => {
       expect(html).toContain('<script src="/admin/admin.js" defer></script>');
       expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>|\sstyle=/);
       // The site's files the dashboard uses too, fonts included (immutable on fyl.at), are no-store here like the rest.
-      for (const path of ['/admin/admin.js', '/admin/admin.css', '/styles.css', '/theme.js', '/favicon.svg', '/apple-touch-icon.png', '/fonts/plex-sans-600.woff2']) {
+      for (const path of ['/admin/admin.js', '/admin/admin.css', '/styles.css', '/theme.js', '/favicon.svg', '/apple-touch-icon.png', '/fonts/archivo-400-800.woff2']) {
         const asset = await admin(path, token);
         expect(asset.status, path).toBe(200);
         expect(asset.headers.get('Cache-Control'), path).toBe('no-store');
@@ -100,7 +100,7 @@ describe('Cloudflare Access on the admin host', () => {
     // and unknown paths alike. (These calls skip the asset layer; run_worker_first: true is what sends them to the Worker.)
     for (const [path, init] of [['/', {}], ['/admin/admin.js', {}], ['/api/stats', {}], ['/api/billing', bearer(OPERATOR_TOKEN)], ['/api/admin/ready', bearer(OPERATOR_TOKEN)],
       ['/api/admin/uploads', { method: 'POST', body: '{"paused":true}', headers: { Authorization: 'Bearer ' + OPERATOR_TOKEN, 'Content-Type': 'application/json' } }],
-      ['/styles.css', {}], ['/fonts/plex-sans-600.woff2', {}], ['/app.js', {}], ['/download', {}], ['/report.html', {}], ['/cli/latest', {}], ['/nope', {}]] as const) {
+      ['/styles.css', {}], ['/fonts/archivo-400-800.woff2', {}], ['/app.js', {}], ['/download', {}], ['/report.html', {}], ['/cli/latest', {}], ['/nope', {}]] as const) {
       const response = await admin(path, null, init);
       expect(response.status, path).toBe(403);
       expect(await response.json(), path).toEqual({ error: 'Cloudflare Access sign-in required.', code: 'access_denied' });
@@ -225,7 +225,7 @@ describe('host routing', () => {
   it('serves only the dashboard, its statistics and the operator API on the admin host', async () => {
     const token = await jwt(), { receipt } = await file();
     for (const path of ['/config.js', '/api/health', new URL(receipt.url).pathname, '/report', '/privacy', '/index.html', '/admin/', '/admin/index.html', '/cli/latest', '/api/reports',
-      '/app.js', '/download', '/download.html', '/report.html', '/fonts/OFL-IBM-Plex.txt', '/cli/install']) {
+      '/app.js', '/download', '/download.html', '/report.html', '/fonts/OFL-Archivo.txt', '/cli/install']) {
       const response = await admin(path, token);
       expect(response.status, path).toBe(404);
       await response.arrayBuffer();

@@ -91,7 +91,13 @@
   };
   // A command breaks like that too, but its last characters (the end of a 64-character id, the closing quote) stay
   // together, so no line holds just one or two of them.
-  const commandHTML = text => breakable(text.slice(0, -8)) + '<span class="nowrap">' + escapeHTML(text.slice(-8)) + '</span>';
+  // A command as HTML: the program, its flags and its file or link carry a class each for their colour. A link's last
+  // characters stay together with its closing quote.
+  const commandHTML = text => text.split(/('[\s\S]*'|\s+)/).filter(Boolean).map((part, index) => {
+    const kind = !index ? 'cmd' : part[0] === '-' ? 'flag' : /^['.]/.test(part) ? 'str' : '', tail = part.includes('://') ? -8 : part.length;
+    const html = breakable(part.slice(0, tail)) + (tail < 0 ? '<span class="nowrap">' + escapeHTML(part.slice(tail)) + '</span>' : '');
+    return kind ? '<span class="' + kind + '">' + html + '</span>' : html;
+  }).join('');
   // Middle truncation: the end of a value (version, extension, the last characters of a key) stays visible.
   const middle = (text, keep, tag = 'span', extra = '') => {
     const cut = Math.max(0, text.length - keep);
@@ -104,8 +110,10 @@
   };
   // The few changes that happen once per task (a file chosen, Upload becoming the link, back to the start) morph with a
   // view transition; without one they are instant. The update reads the current state when it runs, so a change made
-  // meanwhile is never undone by a late callback.
-  function morph(update) {
+  // meanwhile is never undone by a late callback. An element that morphs takes no clicks until it has arrived, so the
+  // Upload button takes part (data-linking, styles.css) only where it becomes the link or the link the button again.
+  function morph(update, linking = false) {
+    main.toggleAttribute('data-linking', linking);
     if (!document.startViewTransition || document.visibilityState !== 'visible') { update(); return Promise.resolve(); }
     const transition = document.startViewTransition(update);
     transition.ready.catch(() => {});
@@ -239,7 +247,12 @@
     if (top >= 0 && top <= innerHeight * .65) return;
     if (top + (window.scrollY || 0) < innerHeight / 2) window.scrollTo?.({top: 0}); else $('transfer').scrollIntoView({block: 'start'});
   }
+  // Cancel upload lies where Upload was, and Upload where Cancel was: for the length of a double click after the form and
+  // the link object changed places, neither takes a click, so the second one never undoes the first.
+  let swapped = 0;
+  const unlessSwapped = run => () => swapped ? undefined : run();
   function showView(name, {focus = null, animate = false} = {}) {
+    if (animate) { clearTimeout(swapped); swapped = setTimeout(() => { swapped = 0; }, 600); }
     currentView = name;
     if (name !== 'progress') endWait();
     const done = () => {
@@ -251,7 +264,7 @@
     };
     // The panel eases to the new view's height while the file card and the link object morph (the page around it
     // switches at once, see the view transitions in styles.css).
-    if (animate) morph(() => resize($('transfer'), paintView)).then(() => requestAnimationFrame(done));
+    if (animate) morph(() => resize($('transfer'), paintView), true).then(() => requestAnimationFrame(done));
     else { paintView(); requestAnimationFrame(done); }
   }
 
@@ -274,7 +287,8 @@
     Object.assign(segPill.style, {width: cell.width + 'px', height: cell.height + 'px', transform: 'translate(' + x + 'px,' + y + 'px)'});
     Object.assign(segOn.style, {width: row.width + 'px', transform: 'translate(' + -x + 'px,' + -y + 'px)'});
   }
-  if (window.ResizeObserver) new ResizeObserver(() => paintSeg(true)).observe(segRow);
+  // The cells too: one can grow within the row once the page's font is there.
+  if (window.ResizeObserver) { const sizes = new ResizeObserver(() => paintSeg(true)); [segRow, ...segLabels].forEach(element => sizes.observe(element)); }
 
   // The live command follows the options token by token: a flag that appears is added, one that goes is removed, and a
   // changed value (--expires 3d to 7d) is rewritten in place, so nothing else is redrawn and nothing blinks. A flag
@@ -285,14 +299,17 @@
   function paintCommand() {
     // An option eases the terminal to its new height. The first paint is the page's own layout, and a new file comes
     // with the morph of the file card (a view transition already crossfades the page; easing inside it dims the page).
-    const fileChanged = commandTokens.file?.textContent !== 'fyl ' + fileArgument();
+    const fileChanged = commandTokens.file?.textContent !== fileArgument();
     if (commandShown && !fileChanged) { resize($('teaser-command').closest?.('.tw-sec'), drawCommand); return; }
     drawCommand(); commandShown = true;
   }
   function drawCommand() {
     const flags = uploadFlags(), line = $('teaser-command');
-    if (!commandTokens.file) { commandTokens.file = document.createElement('span'); line.replaceChildren(commandTokens.file); }
-    const file = 'fyl ' + fileArgument();
+    if (!commandTokens.file) {
+      const program = document.createElement('span'); program.className = 'cmd'; program.textContent = 'fyl';
+      commandTokens.file = document.createElement('span'); commandTokens.file.className = 'str'; line.replaceChildren(program, ' ', commandTokens.file);
+    }
+    const file = fileArgument();
     if (commandTokens.file.textContent !== file) commandTokens.file.textContent = file;
     FLAG_ORDER.forEach((name, index) => {
       const flag = flags.find(value => value.split(' ')[0] === name);
@@ -309,7 +326,7 @@
     });
     // What the CLI prints, which stays English like the CLI itself.
     $('teaser-output').textContent = [...($('password-toggle').checked ? ['Password (press Enter to generate one):', 'Password: ' + ($('password-input').value || '…')] : []), 'https://fyl.at/d/…'].join('\n');
-    $('cli-upload-command').textContent = uploadCommand();
+    $('cli-upload-command').innerHTML = commandHTML(uploadCommand());
   }
   // The Upload button: while it can't be pressed its label, and accessible name, is the reason.
   let goState = {running: false, resume: false, replaces: false};
@@ -619,7 +636,7 @@
   // fits (the font is monospaced, so a width is a count of characters); the name keeps its end, so the extension
   // shows. The key never shows in full: screens get shared. When copying fails, the field shows the whole link to be
   // selected by hand. The clipboard, the QR code and the link's target are always the whole link.
-  let urlParts = null, urlFull = false;
+  let urlParts = null, urlFull = false, urlMarkup = ''; // the markup in the field: written again, it would drop a selection
   const cut = (text, room, end = .5) => {
     const chars = [...text];
     if (chars.length <= room) return text;
@@ -655,9 +672,10 @@
       }
     }
     element.classList.toggle('full', urlFull);
-    element.innerHTML = (shownHost ? '<span class="host">' + escapeHTML(shownHost) + '</span>' : '') + '<span class="id">' + escapeHTML(cut(id, idRoom)) + '</span>'
+    const markup = (shownHost ? '<span class="host">' + escapeHTML(shownHost) + '</span>' : '') + '<span class="id">' + escapeHTML(cut(id, idRoom)) + '</span>'
       + (sep ? '<span class="sep">' + sep + '</span>' : '') + (name ? '<bdi class="name" dir="auto">' + escapeHTML(cut(name, nameRoom, .62)) + '</bdi>' : '')
       + (shownKey ? '<span class="key">' + escapeHTML(shownKey) + '</span>' : '');
+    if (markup !== urlMarkup) element.innerHTML = urlMarkup = markup;
   }
   function showLink(share) {
     const arriving = !!share?.url && !early && currentView === 'progress';
@@ -717,7 +735,7 @@
     $('lo').classList.remove('ready', 'lifetime', 'stalled', 'failed', 'e2ee');
     $('head-a').textContent = t('home.headLive'); swapTo($('tool-heading').querySelector('.swap'), false);
     $('chip-a').textContent = t('home.uploading'); swapTo($('chip').querySelector('.swap'), false);
-    urlParts = null; $('link-url').classList.remove('full'); $('link-url').classList.add('waiting'); $('link-url').textContent = t('home.creatingLink'); delete $('link-url').dataset.copy; $('link-url').removeAttribute('href'); $('copy-inline').hidden = true;
+    urlParts = null; urlMarkup = ''; $('link-url').classList.remove('full'); $('link-url').classList.add('waiting'); $('link-url').textContent = t('home.creatingLink'); delete $('link-url').dataset.copy; $('link-url').removeAttribute('href'); $('copy-inline').hidden = true;
     // While "Creating your link…" shows, the actions keep their place unseen (.awaiting), so the link arriving changes
     // nothing's height: it and its actions just fade in.
     $('lo-actions').hidden = false; $('lo-actions').classList.add('awaiting'); $('lo-actions').inert = true;
@@ -732,7 +750,7 @@
     if (bar?.style) { bar.style.transition = 'none'; setProgress(0); void bar.offsetWidth; bar.style.transition = ''; } else setProgress(0);
     paintFile({name: file.name, size: file.size, protected: $('password-toggle').checked, once: $('once-toggle').checked});
   }
-  // The ready beat: the line completes and turns green, the chip draws its tick and the heading swaps. Nothing moves:
+  // The ready beat: the line completes, the chip draws its tick and the heading swaps. Nothing moves:
   // Cancel upload fades but keeps its place, so the panel doesn't shrink here only to grow again when the receipt
   // eases in below a moment later.
   function finishProgress(size, started) {
@@ -1128,7 +1146,7 @@
     $('lo-actions').hidden = false; $('lo-actions').classList.remove('awaiting'); $('lo-actions').inert = false; $('lo-hint').hidden = true; $('upload-again').hidden = true; $('cancel-row').hidden = true; $('cancel-row').classList.remove('leaving');
     $('mt-then').hidden = true; $('mt-change').hidden = false; $('lo-meter').setAttribute('aria-label', t('home.timeLeft')); $('progressbar').hidden = true;
     // The hint names this page's origin, like the command its copy button copies (managementURL()).
-    $('file-rm-row').querySelector('code').innerHTML = "fyl rm '" + escapeHTML(siteURL()) + "<wbr>#manage/…'";
+    $('file-rm-row').querySelector('code').innerHTML = '<span class="cmd">fyl</span> rm <span class="str">\'' + escapeHTML(siteURL()) + "<wbr>#manage/…'</span>";
     $('file-rm-row').hidden = false;
     const pausedNow = paused(record);
     $('receipt-view').innerHTML =
@@ -1362,11 +1380,11 @@
     clearFile(true, true);
     announce(t(was ? 'home.folderRemoved' : 'home.fileRemoved'));
   });
-  $('create-button').addEventListener('click',createTransfer);
+  $('create-button').addEventListener('click',unlessSwapped(createTransfer));
   $('upload-again').addEventListener('click',createTransfer);
   $('retry-now').addEventListener('click',resumeWaiting);
   window.addEventListener('online',resumeWaiting);
-  $('cancel-button').addEventListener('click',cancelProgress);
+  $('cancel-button').addEventListener('click',unlessSwapped(cancelProgress));
   // Files can be dropped anywhere on the page while the upload form is shown; the drop zone shows the target.
   const dragHasFiles = event => [...(event.dataTransfer?.types || [])].includes('Files');
   let dragDepth = 0;

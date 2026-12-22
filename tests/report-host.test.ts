@@ -54,7 +54,7 @@ describe('the report form on report.fyl.at', () => {
   });
 
   it('serves its files and the config, and nothing of the site', async () => {
-    for (const path of ['/report.js', '/styles.css', '/theme.js', '/config.js', '/favicon.svg', '/apple-touch-icon.png', '/fonts/plex-sans-600.woff2']) {
+    for (const path of ['/report.js', '/styles.css', '/theme.js', '/config.js', '/favicon.svg', '/apple-touch-icon.png', '/fonts/archivo-400-800.woff2']) {
       const { response } = await direct(REPORT + path, host());
       await response.arrayBuffer();
       expect([path, response.status]).toEqual([path, 200]);
