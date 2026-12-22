@@ -15,7 +15,7 @@ paths = [
 # Regexes match the whole line, not only the flagged value, so a line can be allowed by its key name.
 regexTarget = "line"
 regexes = [
-  # The Cloudflare Access audience tag (wrangler.jsonc and the generated worker-configuration.d.ts): an identifier
+  # The Cloudflare Access audience tag (wrangler.jsonc): an identifier
   # every Access login shows, not a credential.
   '''ACCESS_AUD''',
   # Keys of tests/vectors/e2ee/keys.json that the web tests use as fixtures (tests/test_workflows.py checks that each

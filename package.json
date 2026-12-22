@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "typegen": "wrangler types",
-    "check": "tsc --noEmit && tsc --noEmit -p tests",
+    "typegen": "wrangler types --env-file /dev/null",
+    "check": "npm run typegen && tsc --noEmit && tsc --noEmit -p tests",
     "lint": "biome lint",
     "test": "vitest run",
     "test:cli": "python3 scripts/test_py.py",

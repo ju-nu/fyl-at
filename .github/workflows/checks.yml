@@ -29,10 +29,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci
-      - name: Worker types match wrangler.jsonc and the runtime
-        # Compares the header (env hash, workerd version, compatibility date). Secret names from .env change
-        # the hash and CI has none, so regenerate the committed file ("npm run typegen") without .env.
-        run: npx wrangler types --check
       - run: npm run ci
       - name: Lint Python and shell scripts
         run: |
