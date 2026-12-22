@@ -16,9 +16,11 @@ updates:
         patterns: ['*']
         update-types: [minor, patch]
   - package-ecosystem: cargo
+    # Its pull requests stay red on purpose: a new dependency means new binaries, and published ones never change, so
+    # it ships with the next CLI release (docs/OPERATIONS.md). Monthly is enough; security updates come at once.
     directory: '/cli-rs'
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     cooldown:
       default-days: 14
