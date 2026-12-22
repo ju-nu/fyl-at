@@ -4,9 +4,9 @@
 // template, the icon or the strings, then scripts/build_i18n.mjs, since the pages name each picture with a hash of its bytes.
 // Playwright is not a dependency of fyl: point FYL_PLAYWRIGHT at an installed copy's package folder, e.g.
 //   npx -y playwright@1.56.1 install chromium && FYL_PLAYWRIGHT="$(npm root -g)/playwright" node scripts/og_images.mjs
-import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { buildSync } from 'esbuild';
+import { deflateSync } from 'node:zlib';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { chromium } = await import(process.env.FYL_PLAYWRIGHT ? pathToFileURL(process.env.FYL_PLAYWRIGHT + '/index.mjs').href : 'playwright')
@@ -43,25 +43,56 @@ for (const { code } of locales) {
   await page.screenshot({ path: `${root}dist/og/${code}.jpg`, type: 'jpeg', quality: 92 });
   console.log(`Rendered dist/og/${code}.jpg`);
 }
-// The pictures of file links: one per extension the Worker knows (TYPES in src/shared.ts), one
-// for every other file and one with a lock. PNG: few flat colours, so smaller and sharper than JPEG.
-const shared = buildSync({ entryPoints: [root + 'src/shared.ts'], bundle: true, format: 'esm', write: false, external: ['cloudflare:*'] }).outputFiles[0].text;
-const { TYPES } = await import('data:text/javascript;base64,' + Buffer.from(shared).toString('base64'));
+// The pictures of file links, from scripts/og-file.html: one for a file without an extension, one with a lock, and for all
+// others the blank scene and the letters as pixels, dist/og/type.bin, from which src/picture.ts builds the PNG of any
+// extension (its format is described there).
 await page.goto(pathToFileURL(root + 'scripts/og-file.html').href);
-rmSync(root + 'dist/og/file', { recursive: true, force: true });
-mkdirSync(root + 'dist/og/file');
-for (const name of [...TYPES.keys(), 'file', 'locked']) {
-  await page.evaluate(async name => {
-    const label = ['file', 'locked'].includes(name) ? '' : name.toUpperCase(), box = document.getElementById('ext'), text = box.firstElementChild;
-    text.textContent = label;
-    document.getElementById('lines').toggleAttribute('hidden', name !== 'file');
-    document.getElementById('lock').toggleAttribute('hidden', name !== 'locked');
-    await document.fonts.load('700 120px Archivo');
-    for (let size = 120; size >= 40; size -= 2) { box.style.fontSize = size + 'px'; if (text.offsetWidth <= 208) break; }
-  }, name);
-  await page.screenshot({ path: `${root}dist/og/file/${name}.png` });
+for (const name of ['file', 'locked']) {
+  await page.evaluate(name => { for (const [id, of] of [['lines', 'file'], ['lock', 'locked']]) document.getElementById(id).toggleAttribute('hidden', name !== of); }, name);
+  await page.screenshot({ path: `${root}dist/og/${name}.png` });
 }
-console.log(`Rendered ${TYPES.size + 2} pictures in dist/og/file/`);
+await page.evaluate(() => { for (const id of ['lines', 'lock']) document.getElementById(id).toggleAttribute('hidden', true); });
+const scene = (await page.screenshot()).toString('base64');
+const { head, pixels } = await page.evaluate(async scene => {
+  const RAMP = 32, PAPER = [255, 255, 255], INK = [18, 26, 23], palette = Array.from({ length: RAMP }, (_, step) => PAPER.map((from, part) => Math.round(from + (INK[part] - from) * step / (RAMP - 1))));
+  const known = new Map(palette.map((colour, index) => [colour.join(), index]));
+  const image = new Image(); image.src = 'data:image/png;base64,' + scene; await image.decode();
+  const canvas = new OffscreenCanvas(image.width, image.height), context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(image, 0, 0);
+  const colours = context.getImageData(0, 0, image.width, image.height).data, pixels = [];
+  for (let at = 0; at < colours.length; at += 4) {
+    const colour = [colours[at], colours[at + 1], colours[at + 2]], key = colour.join();
+    // Edge pixels a hair apart share a palette entry: a PNG palette holds 256.
+    if (!known.has(key)) {
+      const near = palette.findIndex(other => other.every((part, index) => Math.abs(part - colour[index]) <= 3));
+      known.set(key, near < 0 ? palette.push(colour) - 1 : near);
+    }
+    pixels.push(known.get(key));
+  }
+  if (palette.length > 256) throw new Error('The scene has more than 256 colours.');
+  await document.fonts.load('700 120px Archivo');
+  const sizes = [120, 108, 96, 86, 76, 68, 60, 52, 46, 40, 34, 28, 24].map(size => {
+    const pad = 3, height = Math.ceil(size * .75) + 4, glyphs = {}, pen = new OffscreenCanvas(size * 2, height).getContext('2d', { willReadFrequently: true });
+    pen.font = `700 ${size}px Archivo`; pen.fontKerning = 'none';
+    // The cap height, centred in the cell: letters and figures are all this high.
+    const caps = pen.measureText('H').actualBoundingBoxAscent, baseline = Math.round((height + caps) / 2);
+    for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') {
+      const advance = pen.measureText(letter).width, width = Math.ceil(advance) + 2 * pad;
+      pen.clearRect(0, 0, size * 2, height); pen.fillText(letter, pad, baseline);
+      const alpha = pen.getImageData(0, 0, width, height).data;
+      glyphs[letter] = { width, advance: Math.round((advance - size * .03) * 100) / 100, at: pixels.length };
+      for (let at = 3; at < alpha.length; at += 4) pixels.push(Math.round(alpha[at] / 255 * (RAMP - 1)));
+    }
+    return { height, pad, glyphs };
+  });
+  const box = document.getElementById('ext').getBoundingClientRect();
+  const head = { width: image.width, height: image.height, palette: palette.flat().map(part => part.toString(16).padStart(2, '0')).join(''), ramp: RAMP, x: box.x + box.width / 2, y: box.y + box.height / 2, fit: 208, sizes };
+  let text = ''; for (let at = 0; at < pixels.length; at += 8192) text += String.fromCharCode(...pixels.slice(at, at + 8192));
+  return { head, pixels: btoa(text) };
+}, scene);
+const json = Buffer.from(JSON.stringify(head)), length = Buffer.alloc(4); length.writeUInt32LE(json.length);
+writeFileSync(root + 'dist/og/type.bin', deflateSync(Buffer.concat([length, json, Buffer.from(pixels, 'base64')]), { level: 9 }));
+console.log('Rendered dist/og/file.png, dist/og/locked.png and dist/og/type.bin');
 const icon = await browser.newPage({ viewport: { width: 180, height: 180 } });
 // Inline, so the page needs no file access; full-bleed without the favicon's corners, since the platforms round the
 // icon themselves. The mark stands at 160 px, five pixels to one unit of the favicon, so its edges stay sharp.
