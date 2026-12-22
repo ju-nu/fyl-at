@@ -216,7 +216,7 @@ class SmokeTests(unittest.TestCase):
             policy = "default-src 'self'; script-src {} {o}/e2ee/ {o}/vendor/{}; worker-src {}; style-src 'self'".format(
                 ' '.join(origin + script for script in scripts), outside, ' '.join(origin + worker for worker in workers), o=origin)
             html = b''.join(b'<script src="' + script.encode() + b'"></script>' for script in scripts) + extra
-            return html, {'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': policy}
+            return html, {'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': policy, 'Cross-Origin-Opener-Policy': 'same-origin-allow-popups'}
         site, download = ['/md5-worker.js', '/e2ee/', '/vendor/'], ['/e2ee/', '/vendor/', '/_dl/sw.js']
         pages = {'/en/': page(['/theme.js', '/i18n.js', '/config.js', '/api.js', '/app.js'], site),
                  '/en/report': page(['/theme.js', '/i18n.js', '/config.js', '/report.js'], site, ' https://challenges.cloudflare.com'),
@@ -239,7 +239,9 @@ class SmokeTests(unittest.TestCase):
         run()
         injected = page(['/theme.js', '/i18n.js', '/download.js'], download, extra=b'<script src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>')
         lax = (pages['/en/'][0], {**pages['/en/'][1], 'Content-Security-Policy': "default-src 'self'; script-src 'self'; worker-src 'self'"})
-        for changes, message in (({'/d/' + ID: injected}, "The download page loads a script that isn't fyl's own: a zone feature injects HTML (/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js)."),
+        opener = (pages['/en/'][0], {name: value for name, value in pages['/en/'][1].items() if name != 'Cross-Origin-Opener-Policy'})
+        for changes, message in (({'/en/': opener}, '/en/ leaves its tab to the page that opened it (Cross-Origin-Opener-Policy).'),
+                                 ({'/d/' + ID: injected}, "The download page loads a script that isn't fyl's own: a zone feature injects HTML (/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js)."),
                                  ({'/en/': lax}, '/en/ allows other scripts than its own.'),
                                  ({'/en/report': page(['/theme.js', '/i18n.js', '/config.js', '/report.js'], site)}, 'The report form allows other scripts than its own.'),
                                  ({'/en/privacy': page(['/theme.js'], download)}, '/en/privacy allows other workers than its own.'),

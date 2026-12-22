@@ -180,7 +180,8 @@
   }
   const plaintext = () => E2EE ? plainSize(data.size) ?? 0 : data.size || 0;
 
-  const popover = (element, open) => { try { if (open) element.showPopover?.(); else element.hidePopover?.(); } catch {} };
+  // Without the Popover API the toast shows by a class (styles.css).
+  const popover = (element, open) => { if (!('showPopover' in element)) { element.classList.toggle('open', open); return; } try { if (open) element.showPopover?.(); else element.hidePopover?.(); } catch {} };
   // Its message is announced through the live region: a region that appears together with its text is often not read.
   function toast(message) {
     const element = $('toast');

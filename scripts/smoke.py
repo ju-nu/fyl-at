@@ -181,6 +181,8 @@ def page_policies(base, report, form="/en/"):
         headers, body = request(origin + path, headers={"Accept": "text/html"}, expected=404 if download else 200)
         policies = headers.get_all("Content-Security-Policy") or []
         check(len(policies) == 1, name + " has no single Content-Security-Policy.")
+        # A site that opened fyl.at in a tab can't reach that tab any more, e.g. to swap the page for a copy.
+        check(headers.get("Cross-Origin-Opener-Policy") == "same-origin-allow-popups", name + " leaves its tab to the page that opened it (Cross-Origin-Opener-Policy).")
         policy, page = policies[0], body.decode("utf-8", "replace")
         sources = [urllib.parse.urljoin(origin + path, src) for src in re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', page)]
         # Names what was injected (host and path, never a query), so a build log shows which zone feature it was.

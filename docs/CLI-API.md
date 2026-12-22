@@ -15,7 +15,7 @@ All API responses are JSON objects with `Cache-Control: no-store`. Errors are `{
 | Route | Method | Input | Success |
 | --- | --- | --- | --- |
 | `/api/health` | GET, HEAD | none | `{service, status, maxFileBytes, partSize, e2ee}`; `e2ee`: whether new [encrypted uploads](#end-to-end-encrypted-transfers) are taken (HEAD: same status and headers, no body) |
-| `/config.js` | GET | none | `window.FYL_CONFIG = {maxFileBytes, e2ee}` for the web client, plus `turnstileSiteKey` while the report form's [Turnstile check](#turnstile) is on |
+| `/config.js` | GET | none | `window.FYL_CONFIG = {maxFileBytes, e2ee, now}` for the web client (`now`: the server's time in ms), plus `turnstileSiteKey` while the report form's [Turnstile check](#turnstile) is on |
 | `/api/upload/init` | POST | JSON (≤ 8 KiB) `filename`, `size`; optional `expiresIn` (seconds, default 86400), `oneTime` (default false), `partSize` (52428800), `clientKey`, `password` ([rules](#passwords)); optional `Idempotency-Key` header. An [encrypted upload](#end-to-end-encrypted-transfers) sends `mode: "e2ee"`, the encrypted size and `e2ee: {head, meta}` instead of a `filename` | 201 `{uploadId, key, url, mode}`; `url` is the final download link, which [works at once](#early-links); `mode` is `raw` or `e2ee` |
 | `/api/upload/pin` | POST | Encrypted uploads only: JSON `{uploadId, partNumber, md5}` (32 lowercase hex); `Authorization: Bearer <key or resume token>` | 200 `{partNumber, md5}` ([pins](#end-to-end-encrypted-transfers)) |
 | `/api/upload/part` | PUT | Binary body with `Content-Length` (≤ 50 MiB); `Authorization: Bearer <key or resume token>`; query `uploadId`, `partNumber`; an encrypted upload's part also `Content-MD5` equal to its pin | 200 `{etag}` (the part's MD5 in production) |

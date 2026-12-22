@@ -10,6 +10,10 @@
   const copyLabel = label => COPY_ICONS + '<span class="swap"><span>' + escapeHTML(label) + '</span><span data-off>' + escapeHTML(t('common.copied')) + '</span></span>';
   const CLI_INSTALL_COMMAND = 'curl -fsSL https://fyl.at/cli/install | sh';
   const LIMIT = window.FYL_CONFIG?.maxFileBytes || 53687091200;
+  // The server's clock minus this device's, which may be off: whether a link still works and how long it has left is
+  // counted on the server's clock. /config.js, built for every load, gives its time; later answers correct it.
+  let clockOffset = Number.isFinite(window.FYL_CONFIG?.now) ? window.FYL_CONFIG.now - Date.now() : 0;
+  const serverNow = () => Date.now() + clockOffset;
   // End-to-end encryption (docs/E2EE.md): its option shows while the Worker's config says the server takes encrypted
   // uploads (E2EE_ENABLED, an emergency switch); encrypted transfers keep working whatever it says.
   const E2EE = window.FYL_CONFIG?.e2ee === true;
@@ -23,7 +27,10 @@
   // folder's own files, is the chosen file, which every upload path reads like any other.
   const ZIP = window.FylZip;
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const FOLDERS = !!ZIP && !IOS && (!!window.showDirectoryPicker || 'webkitdirectory' in document.createElement('input'));
+  // Browsers without the Popover API (Chrome before 114, Firefox before 125, Safari before 17) can't open that menu: they
+  // choose a file directly, and the toast shows by a class instead (styles.css).
+  const POPOVERS = 'showPopover' in document.documentElement;
+  const FOLDERS = POPOVERS && !!ZIP && !IOS && (!!window.showDirectoryPicker || 'webkitdirectory' in document.createElement('input'));
   // Several files at once: where folders can be sent, putting them in one is the simpler way.
   const MULTIPLE = t(FOLDERS ? 'home.multipleFolder' : 'home.multiple');
   let folder = null;
@@ -83,7 +90,9 @@
   const managedPage = record => pageURL() + '#manage/' + record.id + '/' + record.ownerKey;
   // A server refusal in the page's language, by its code (the API's JSON stays English); otherwise its message.
   const reason = (failure, fallback) => (failure?.code && L.has('common.error.' + failure.code) ? t('common.error.' + failure.code) : failure?.message) || t(fallback);
-  const announce = text => { $('live-status').textContent = text; };
+  // Behind an open dialog the page is inert, its live region too, so the CLI dialog, whose copy buttons announce, has one
+  // of its own.
+  const announce = text => { $($('cli-dialog').open ? 'cli-status' : 'live-status').textContent = text; };
   // File names and links break after / _ - . first (then anywhere, by CSS), but never just before the extension.
   const breakable = text => {
     const value = String(text), extension = /\.[a-z0-9]{1,10}$/i.exec(value)?.[0] || '';
@@ -145,7 +154,7 @@
   // appears together with its text is often not read). Its timer waits while the tab is hidden and while the pointer
   // or focus is on it, so Undo never vanishes under the hand that reaches for it.
   let toastRun = null, toastShown = false, toastHovered = false, toastFocused = false;
-  const popover = (element, open) => { try { if (open) element.showPopover?.(); else element.hidePopover?.(); } catch {} };
+  const popover = (element, open) => { if (!POPOVERS) { element.classList.toggle('open', open); return; } try { if (open) element.showPopover?.(); else element.hidePopover?.(); } catch {} };
   function toast(message, {action = null, done = false} = {}) {
     const element = $('toast');
     clearTimeout(toastTimer);
@@ -570,7 +579,7 @@
   }
   // Lines take their value from --v, set through the CSSOM (CSP allows no style attributes).
   const setLine = (element, value) => element?.style?.setProperty?.('--v', String(Math.max(0, Math.min(1, value)).toFixed(4)));
-  const lifeLeft = record => (record.expiresAt - Date.now()) / Math.max(1, record.expiresAt - (record.createdAt || record.expiresAt - (record.minutes || 1440) * 60000));
+  const lifeLeft = record => (record.expiresAt - serverNow()) / Math.max(1, record.expiresAt - (record.createdAt || record.expiresAt - (record.minutes || 1440) * 60000));
   function setProgress(value) {
     setLine($('life-bar'), value / 100);
     $('mt-main').textContent = L.percent(value);
@@ -1095,8 +1104,6 @@
   // many networks were paused as it answered (`networks`); a network's pause ends PASSWORD_PAUSE after it began, so
   // those end within that time of the answer (`pauseSeen`). A server that doesn't report pauses shows no button.
   const PASSWORD_PAUSE = 15 * 60000; // the server's PASSWORD_PAUSE_MS
-  let clockOffset = 0; // the server's clock minus this device's, from the latest answer that gave its time
-  const serverNow = () => Date.now() + clockOffset;
   const paused = record => {
     const pause = record.protected ? record.passwordPause : null, now = serverNow();
     return !!pause && ((Number.isFinite(pause.until) && pause.until > now) || (pause.networks > 0 && now < record.pauseSeen + PASSWORD_PAUSE));
@@ -1118,14 +1125,14 @@
     return answer;
   }
   function isAvailable(record) {
-    if (record && record.state === 'ready' && Date.now() >= record.expiresAt) record.state = 'expired';
+    if (record && record.state === 'ready' && serverNow() >= record.expiresAt) record.state = 'expired';
     return !!record && record.state === 'ready';
   }
   // The receipt's meter: the time left, rounded down, with its date and Change; the line shows the share left.
   function paintLife() {
     const record = shownRecord(activeId);
     if (!record || currentView !== 'receipt') return;
-    $('mt-main').textContent = leftLabel(record.expiresAt - Date.now());
+    $('mt-main').textContent = leftLabel(record.expiresAt - serverNow());
     $('mt-sub').textContent = t(record.once ? 'home.untilOnce' : 'home.until', {date: when(record.expiresAt)});
     setLine($('life-bar'), lifeLeft(record));
   }
@@ -1187,12 +1194,12 @@
   // `review` is true while the server answers 403 quarantined: the file is paused while a report about it is reviewed.
   const STORE = 'fyl-recent', KEEP = ['id','ownerKey','name','size','url','expiresAt','createdAt','minutes','once','protected','mode','state','review'], RECENT = 20;
   const storable = record => Object.fromEntries(KEEP.map(key => [key, record[key]]));
-  const live = record => record.state === 'ready' && Date.now() < record.expiresAt;
+  const live = record => record.state === 'ready' && serverNow() < record.expiresAt;
   const closedState = failure => ['deleted', 'consumed', 'removed'].includes(failure.code) ? failure.code : 'expired';
   // The stored records, without those expired for more than a day; null when storage can't be read.
   const storedRecent = () => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORE) || '[]'), cutoff = Date.now() - 86400000;
+      const saved = JSON.parse(localStorage.getItem(STORE) || '[]'), cutoff = serverNow() - 86400000;
       return (Array.isArray(saved) ? saved : []).filter(record => record?.id && record.ownerKey && record.url && record.expiresAt > cutoff);
     } catch { return null; }
   };
@@ -1261,10 +1268,10 @@
     $('recent-list').innerHTML = records.map(record => {
       const ready = record.state === 'ready', review = ready && record.review === true, closed = CLOSED.includes(record.state) ? record.state : 'expired';
       const tag = escapeHTML(t('home.closed.' + closed + '.tag')), why = escapeHTML(t('home.closed.' + closed + '.why', {date: dayLabel(record.expiresAt)}));
-      const left = ready ? '<span data-countdown="' + record.id + '">' + escapeHTML(leftLabel(record.expiresAt - Date.now())) + '</span>' : '';
+      const left = ready ? '<span data-countdown="' + record.id + '">' + escapeHTML(leftLabel(record.expiresAt - serverNow())) + '</span>' : '';
       const line = ready ? '<span class="bar" aria-hidden="true"><i data-life="' + record.id + '"></i></span>' : '<span class="bar dead" aria-hidden="true"></span>';
       // Password and One download describe how a live link opens; a closed row says only why it closed.
-      const meta = [ready ? '<span class="life-inline" data-countdown="' + record.id + '">' + escapeHTML(leftLabel(record.expiresAt - Date.now())) + '</span>' : '<span class="life-inline">' + tag + '</span>',
+      const meta = [ready ? '<span class="life-inline" data-countdown="' + record.id + '">' + escapeHTML(leftLabel(record.expiresAt - serverNow())) + '</span>' : '<span class="life-inline">' + tag + '</span>',
         review ? '<span class="tag-out">' + escapeHTML(t('home.underReview')) + '</span>' : '', ready && encrypted(record) ? '<span class="on">' + icon('shield') + escapeHTML(t('home.encrypted')) + '</span>' : '',
         ready && secret(record) ? '<span class="on">' + icon('lock') + escapeHTML(t('home.password')) + '</span>' : '', ready && record.once ? '<span class="on">' + icon('one') + escapeHTML(t('home.once')) + '</span>' : '',
         '<span>' + escapeHTML(sizeLabel(record.size)) + '</span>', ready ? '' : '<span>' + why + '</span>'].filter(Boolean);
@@ -1570,7 +1577,7 @@
     if (event.newState !== 'open' || !record) return;
     document.querySelectorAll('#expiry-menu [data-minutes]').forEach(item => {
       const minutes = Number(item.dataset.minutes);
-      item.setAttribute('aria-checked', String(minutes === record.minutes)); item.disabled = record.createdAt + minutes * 60000 <= Date.now();
+      item.setAttribute('aria-checked', String(minutes === record.minutes)); item.disabled = record.createdAt + minutes * 60000 <= serverNow();
     });
   });
   $('expiry-menu').addEventListener('click',event => {
@@ -1616,8 +1623,8 @@
     const minutes = editedLifetime(), record = transfers.get(pendingExpiry);
     const expiresAt = record ? record.createdAt + minutes * 60000 : 0, valid = validLifetime(minutes);
     $('edit-custom-minutes').setAttribute('aria-invalid',String(!valid));
-    $('save-expiry').disabled = !valid || expiresAt <= Date.now();
-    $('edit-expiry-summary').innerHTML = !valid ? '<span class="err-text">' + escapeHTML(lifetimeProblem(minutes)) + '</span>' : expiresAt <= Date.now() ? '<span class="err-text">' + escapeHTML(t('home.timePassed')) + '</span>' : escapeHTML(t('home.openUntil', {date: when(expiresAt)}));
+    $('save-expiry').disabled = !valid || expiresAt <= serverNow();
+    $('edit-expiry-summary').innerHTML = !valid ? '<span class="err-text">' + escapeHTML(lifetimeProblem(minutes)) + '</span>' : expiresAt <= serverNow() ? '<span class="err-text">' + escapeHTML(t('home.timePassed')) + '</span>' : escapeHTML(t('home.openUntil', {date: when(expiresAt)}));
   }
   $('edit-custom-minutes').addEventListener('input',updateEditExpiry);
   $('edit-custom-unit').addEventListener('change',updateEditExpiry);
@@ -1626,7 +1633,7 @@
   async function saveExpiry(record, minutes, button, dialog) {
     const closeDialog = () => { pendingExpiry = null; if (dialog) $('expiry-dialog').close(); };
     if (!isAvailable(record)) { closeDialog(); renderGone(record); return; }
-    if (!validLifetime(minutes) || record.createdAt + minutes * 60000 <= Date.now()) { if (dialog) updateEditExpiry(); return; }
+    if (!validLifetime(minutes) || record.createdAt + minutes * 60000 <= serverNow()) { if (dialog) updateEditExpiry(); return; }
     button.disabled = true;
     try { Object.assign(record, ownerAnswer(await window.FylAPI.expiry(record.id, record.ownerKey, minutes))); }
     catch (failure) {
@@ -1659,7 +1666,7 @@
   setInterval(() => {
     let changed = false;
     transfers.forEach(record => { const before = record.state; isAvailable(record); if (before !== record.state) changed = true; });
-    document.querySelectorAll('[data-countdown]').forEach(element => { const record = transfers.get(element.dataset.countdown); if (record) element.textContent = leftLabel(record.expiresAt - Date.now()); });
+    document.querySelectorAll('[data-countdown]').forEach(element => { const record = transfers.get(element.dataset.countdown); if (record) element.textContent = leftLabel(record.expiresAt - serverNow()); });
     paintLines(); paintLife();
     if ((!$('pending-upload').hidden || goState.resume) && !pendingUpload()) showPending(); // the upload window has closed
     if (changed) {

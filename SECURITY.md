@@ -78,7 +78,10 @@ name can't disguise its extension.
 
 Every page's Content-Security-Policy, set by the Worker, allows scripts and workers only from fyl's own script paths
 (never `'self'`, which would admit scripts Cloudflare injects under `/cdn-cgi/`); the report form is the only page that
-allows another origin, `https://challenges.cloudflare.com`, for Turnstile's script and frame.
+allows another origin, `https://challenges.cloudflare.com`, for Turnstile's script and frame. The form takes the
+reported link from its address and drops it there before that script loads, because the script tells Cloudflare the
+page's address. `Cross-Origin-Opener-Policy: same-origin-allow-popups` cuts every page off from a site that opened it
+in a new tab, which could otherwise swap the tab for a copy that asks for the password.
 
 ### End-to-end encryption
 

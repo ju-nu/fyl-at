@@ -757,10 +757,20 @@ a.menu-item{text-decoration:none}
 .toast button{flex:none;min-height:44px;margin:-6px 0;padding:0 12px;color:var(--toast-action);font-weight:600}
 .toast:not(:has(button:not([hidden]))){padding-right:16px}
 
+/* Without the Popover API (Chrome before 114, Firefox before 125, Safari before 17) the menus can't open, so they and
+   their buttons go; the toast shows by a class (app.js, download.js). */
+@supports not selector(:popover-open){
+  .menu,.toast:not(.open),.btn[popovertarget],.site-footer .lang-trigger{display:none}
+  .toast{z-index:10}
+}
+
 /* ---------- Dialog: a centred modal on wide screens, a bottom sheet on phones ---------- */
 .modal{width:min(420px,calc(100% - 32px));max-height:calc(100svh - 32px);padding:31px;border:1px solid var(--modal-line);background:var(--surface);color:var(--ink);
   opacity:1;transform:none;
   transition:opacity var(--d-sheet) var(--ease-out),transform var(--d-sheet) var(--ease-out),overlay var(--d-sheet) allow-discrete,display var(--d-sheet) allow-discrete}
+/* The page behind an open dialog stays where it is: neither the dialog nor its backdrop passes a scroll on. */
+.modal,.modal::backdrop{overscroll-behavior:contain}
+.modal::backdrop{overflow:hidden}
 .modal:not([open]){opacity:0;transform:scale(.96);transition-duration:var(--d-base)}
 @starting-style{.modal[open]{opacity:0;transform:scale(.96)}}
 .modal::backdrop{background:var(--scrim);opacity:1;transition:opacity var(--d-base) var(--ease-out),overlay var(--d-base) allow-discrete,display var(--d-base) allow-discrete}

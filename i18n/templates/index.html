@@ -235,6 +235,7 @@
 
 <dialog class="modal cli-modal" id="cli-dialog" aria-labelledby="cli-heading">
 <button class="btn btn-icon modal-x" type="button" data-close aria-label="{{common.close}}"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+<div class="sr-only" id="cli-status" role="status" aria-live="polite"></div>
 <h2 id="cli-heading" tabindex="-1">{{home.cliHeading}}</h2>
 <p>{{home.cliIntro}}</p>
 <div class="cli-tabs" role="tablist" aria-label="{{home.cliExamples}}"><button type="button" role="tab" id="cli-setup-tab" aria-controls="cli-setup" aria-selected="false" data-cli-tab="setup" tabindex="-1">{{home.tabInstall}}</button><button type="button" role="tab" id="cli-upload-tab" aria-controls="cli-upload" aria-selected="true" data-cli-tab="upload">{{home.tabUpload}}</button><button type="button" role="tab" id="cli-download-tab" aria-controls="cli-download" aria-selected="false" data-cli-tab="download" tabindex="-1">{{home.tabDownload}}</button><button type="button" role="tab" id="cli-delete-tab" aria-controls="cli-delete" aria-selected="false" data-cli-tab="delete" tabindex="-1">{{home.tabDelete}}</button></div>

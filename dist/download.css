@@ -71,7 +71,8 @@ html[data-platform] details.term[data-in]{display:block}
 .dl-zoom:focus{outline:none}
 .dl-zoom:not([open]){opacity:0}
 @starting-style{.dl-zoom[open]{opacity:0}}
-.dl-zoom::backdrop{background:var(--scrim)}
+.dl-zoom::backdrop{background:var(--scrim);overflow:hidden}
+.dl-zoom,.dl-zoom::backdrop{overscroll-behavior:contain} /* the page behind it doesn't scroll */
 .dl-zoom img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
 .dl-zoom-x{position:fixed;top:12px;right:12px;color:var(--toast-ink);background:var(--toast-bg)}
 @media (prefers-reduced-motion:reduce){.dl-zoom{transition:none}}
