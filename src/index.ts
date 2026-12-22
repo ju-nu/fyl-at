@@ -1,7 +1,7 @@
 import {
   ApiError, PART_BYTES, budget, digest, networkHash, sign, randomToken, validId, validKey, validExpiry, validPassword, passwordRecord,
   networkOf, secretMatches, linkOf, isObject, readBody, readJSON, json, unwrap, metric, type InitMetadata, type Lock, type PageView,
-  secret, configured, closedOutcome, previewType, PREVIEW_BYTES, plaintextSize, fromBase64url, digestBytes, HEAD_BYTES, META_BYTES, kind,
+  secret, configured, closedOutcome, previewType, pictureOf, PREVIEW_BYTES, plaintextSize, fromBase64url, digestBytes, HEAD_BYTES, META_BYTES, kind,
 } from './shared';
 import { CATEGORIES, DECISIONS, reports, validCase } from './reports';
 import { accessOf, adminHostOf, reportHostOf } from './access';
@@ -686,8 +686,11 @@ interface PageData {
  * Open Graph and Twitter tags for chat link previews, in the language of the page (`text`, the messages of the generated
  * page it is written into). A shown transfer gets its name, "size · type · expires in …" ("still uploading" while it is)
  * and its canonical link; an image that previews may show (see preview(): ready, not one-time, at most PREVIEW_BYTES,
- * named as an image type) also gets its picture. A protected link (unlocked too), an encrypted one and a gone one
- * (quarantined too) keep generic text: no name, no picture.
+ * named as an image type) also gets its picture, every other file the drawing of its type (dist/og/file/<extension>.png,
+ * ready-made, so nothing about the file goes into it but the extension its name shows anyway). A protected link (unlocked
+ * too) and an encrypted one keep generic text, with a lock on the drawing: no name, no type. A gone one (quarantined too)
+ * has no picture. The colour is the stripe some apps draw beside the preview: the page's own two theme colours come
+ * first and match every browser, so only an app that takes the last one gets it.
  */
 function previewTags(data: PageData, text: ReturnType<typeof messagesOf>) {
   const tags: [string, string][] = [['og:site_name', 'fyl.at'], ['og:type', 'website'], ['og:locale', OG_LOCALES[text.lang] || 'en_GB']];
@@ -702,7 +705,10 @@ function previewTags(data: PageData, text: ReturnType<typeof messagesOf>) {
   if (data.state !== 'gone' && data.url) tags.push(['og:url', data.url]);
   const image = name !== null && data.state === 'ready' && !data.once && data.url && (data.size || 0) <= PREVIEW_BYTES ? previewType(name) : null;
   if (image && name !== null) tags.push(['og:image', `${data.url}?preview=1`], ['og:image:type', image], ['og:image:alt', name], ['twitter:card', 'summary_large_image']);
-  else tags.push(['twitter:card', 'summary']);
+  else if (data.state === 'gone' || !data.url) tags.push(['twitter:card', 'summary']);
+  else tags.push(['og:image', `${new URL(data.url).origin}/og/file/${name === null ? 'locked' : pictureOf(name)}.png`], ['og:image:type', 'image/png'], ['og:image:width', '1200'], ['og:image:height', '630'],
+    ['og:image:alt', name === null ? tags.find(([tag]) => tag === 'og:title')?.[1] || 'fyl.at' : text.type(data.type || 'file')], ['twitter:card', 'summary_large_image']);
+  tags.push(['theme-color', '#013F32']);
   const attribute = (value: string) => value.replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`);
   return tags.map(([tag, content]) => `<meta ${tag.startsWith('og:') ? 'property' : 'name'}="${tag}" content="${attribute(content)}">`).join('');
 }

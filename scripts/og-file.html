@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- The link-preview picture (1200×630) of a file link, rendered by scripts/og_images.mjs once per known extension, once
+     for any other file and once with a lock for links that show no name. The site's own scene: the file, its line, and in
+     the field the Balken that ends, as the link does. Sheet and name stand in the centre 630 px (x 285 to 915), which is
+     all that apps with a square crop show. No words but the extension and the product's name, so one picture serves
+     every language. -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Archivo;src:url(../dist/fonts/archivo-400-800.woff2);font-weight:400 800}
+html,body{margin:0}
+.card{width:1200px;height:630px;position:relative;overflow:hidden;font-family:Archivo;background:#fcfcfb}
+.card>*{position:absolute}
+.field{left:600px;right:0;top:0;bottom:0;background:#013f32}
+.bar{left:600px;top:422px;width:300px;height:16px;background:#e7fe25}
+svg{left:0;top:0;width:1200px;height:630px;fill:none;stroke:#121a17;stroke-width:8;stroke-linecap:butt;stroke-linejoin:miter}
+.ext{left:308px;top:252px;width:248px;height:120px;display:grid;place-items:center;font-size:120px;line-height:1;font-weight:700;letter-spacing:-.03em;color:#121a17;white-space:nowrap}
+.brand{left:640px;top:318px;display:flex;align-items:center;gap:18px;font-size:68px;line-height:72px;font-weight:700;letter-spacing:-.02em;color:#fcfcfb}
+.brand svg{position:static;width:58px;height:58px;fill:currentColor;stroke:none}
+[hidden]{display:none!important}
+</style></head><body><div class="card">
+<div class="field"></div><div class="bar"></div>
+<svg viewBox="0 0 1200 630"><path stroke-width="6" d="M0 430H600"/><path fill="#fff" d="M300 112H456L564 266V518H300Z"/>
+<g id="lines"><path d="M348 306H516M348 356H516M348 406H452"/></g>
+<g id="lock" stroke-width="14"><path d="M352 318H512V446H352ZM384 318V262H480V318M432 360V404"/></g></svg>
+<div class="ext" id="ext"><span></span></div>
+<div class="brand"><svg viewBox="4 4 24 24"><path d="M4 6h8v14h10v8H4ZM16 4h12v12h-4V8h-8ZM23 6l3 3-9 9-3-3Z"/></svg>fyl.at</div>
+</div></body></html>

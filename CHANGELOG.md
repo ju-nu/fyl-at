@@ -22,6 +22,8 @@
   that show a square or 4:3 crop (iMessage, Telegram, Teams, Slack in compact mode) don't cut the text off. Its URL
   carries `?v=` and a hash of the picture, so previews cached by image URL refresh. The favicon and the touch icon are
   new as well.
+- **File links in chats:** a link to a file shows a picture with the file's type, not only text. Links with a password or
+  encryption show a lock and still tell neither name nor type; an image still shows itself.
 - **Dashboard:** the admin page in the same design, with panels instead of separate cards; the bar of the hour or day
   still running is hollow. Every figure is where it was.
 - **License:** the names and logos of fyl.at and YUTT are not covered by the AGPL license grant

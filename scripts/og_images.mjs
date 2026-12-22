@@ -4,8 +4,9 @@
 // template, the icon or the strings, then scripts/build_i18n.mjs, since the pages name each picture with a hash of its bytes.
 // Playwright is not a dependency of fyl: point FYL_PLAYWRIGHT at an installed copy's package folder, e.g.
 //   npx -y playwright@1.56.1 install chromium && FYL_PLAYWRIGHT="$(npm root -g)/playwright" node scripts/og_images.mjs
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildSync } from 'esbuild';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { chromium } = await import(process.env.FYL_PLAYWRIGHT ? pathToFileURL(process.env.FYL_PLAYWRIGHT + '/index.mjs').href : 'playwright')
@@ -42,6 +43,25 @@ for (const { code } of locales) {
   await page.screenshot({ path: `${root}dist/og/${code}.jpg`, type: 'jpeg', quality: 92 });
   console.log(`Rendered dist/og/${code}.jpg`);
 }
+// The pictures of file links: one per extension the Worker knows (TYPES in src/shared.ts), one
+// for every other file and one with a lock. PNG: few flat colours, so smaller and sharper than JPEG.
+const shared = buildSync({ entryPoints: [root + 'src/shared.ts'], bundle: true, format: 'esm', write: false, external: ['cloudflare:*'] }).outputFiles[0].text;
+const { TYPES } = await import('data:text/javascript;base64,' + Buffer.from(shared).toString('base64'));
+await page.goto(pathToFileURL(root + 'scripts/og-file.html').href);
+rmSync(root + 'dist/og/file', { recursive: true, force: true });
+mkdirSync(root + 'dist/og/file');
+for (const name of [...TYPES.keys(), 'file', 'locked']) {
+  await page.evaluate(async name => {
+    const label = ['file', 'locked'].includes(name) ? '' : name.toUpperCase(), box = document.getElementById('ext'), text = box.firstElementChild;
+    text.textContent = label;
+    document.getElementById('lines').toggleAttribute('hidden', name !== 'file');
+    document.getElementById('lock').toggleAttribute('hidden', name !== 'locked');
+    await document.fonts.load('700 120px Archivo');
+    for (let size = 120; size >= 40; size -= 2) { box.style.fontSize = size + 'px'; if (text.offsetWidth <= 208) break; }
+  }, name);
+  await page.screenshot({ path: `${root}dist/og/file/${name}.png` });
+}
+console.log(`Rendered ${TYPES.size + 2} pictures in dist/og/file/`);
 const icon = await browser.newPage({ viewport: { width: 180, height: 180 } });
 // Inline, so the page needs no file access; full-bleed without the favicon's corners, since the platforms round the
 // icon themselves. The mark stands at 160 px, five pixels to one unit of the favicon, so its edges stay sharp.
