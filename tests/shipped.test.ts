@@ -22,7 +22,7 @@ describe('deployed assets (.build/assets)', () => {
 
   it("copies the encryption code, the download page's script, the service worker, vendored code and every other file byte for byte", () => {
     expect(kept).toEqual(expect.arrayContaining(['download.js', 'i18n.js', '_dl/sw.js', 'e2ee/age.js', 'e2ee/core.js', 'e2ee/crc32.js', 'e2ee/jobs.js', 'e2ee/worker.js',
-      'vendor/noble-ciphers-2.4.0/chacha.js', 'vendor/spark-md5-3.0.2.js', 'vendor/qrcode-generator-2.0.4.js', 'en/download.html', 'fonts/plex-sans-400.woff2']));
+      'vendor/noble-ciphers-2.4.0/chacha.js', 'vendor/spark-md5-3.0.2.js', 'vendor/qrcode-generator-2.0.4.js', 'en/download.html', 'fonts/archivo-400-800.woff2']));
     for (const path of kept) expect(output[path], path).toBe(source[path]);
   });
 
@@ -73,6 +73,9 @@ describe('deployed assets (.build/assets)', () => {
         expect(output, `${file} → ${match[2]}`).toHaveProperty([resolve(match[2], file)]);
       }
     }
-    expect(named).toEqual(expect.arrayContaining(['fonts/plex-sans-400.woff2', 'fonts/plex-sans-700.woff2', 'fonts/jetbrains-mono-400.woff2']));
+    // Every font file is one a stylesheet uses, so a replaced one doesn't stay behind.
+    const fonts = Object.keys(output).filter(path => path.startsWith('fonts/') && !path.endsWith('.txt'));
+    expect(fonts).toEqual(['fonts/archivo-400-800.woff2', 'fonts/jetbrains-mono-400-500.woff2']);
+    expect(named).toEqual(expect.arrayContaining(fonts));
   });
 });

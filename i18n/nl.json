@@ -8,6 +8,7 @@
   "common.privacy": "Privacy",
   "common.forAgents": "Voor AI-agents",
   "common.source": "Broncode",
+  "common.yutt": "fyl.at, een YUTT-project",
   "common.agentsTitle": "Zo gebruiken agents fyl.at",
   "common.theme": "Kleurthema",
   "common.themeIs": "Kleurthema: {name}",
@@ -704,8 +705,7 @@
   "privacy.browser8Html": "Wissen kan met “Dit apparaat vergeten” onder Recente uploads, of door de sitegegevens in je browser te wissen. De site zet geen cookies en laadt geen scripts, lettertypen of trackers van andere sites, behalve Turnstile op het meldformulier als dat is ingeschakeld; het formulier heeft een eigen adres, report.fyl.at, zodat Turnstile nooit draait waar deze site je gegevens bewaart.",
   "privacy.cli1Html": "<code>fyl</code> vraagt hoogstens één keer per dag, na een geslaagde opdracht, <code>/cli/version.json</code> op bij fyl.at om je te laten weten dat er een nieuwere versie is. Daarbij gaat alleen de User-Agent van fyl mee (zoals <code>fyl-cli/1.0.1</code>), niets over jou of je bestanden. Op je computer bewaart fyl alleen het tijdstip van die controle, in de cachemap. <code>FYL_NO_UPDATE_CHECK=1</code> zet de controle uit; in CI en als de meldingen van fyl niet in een terminal verschijnen, gebeurt ze ook niet. <code>fyl update</code> downloadt een nieuwe versie alleen als je het zelf uitvoert. Verder slaat de CLI niets op je computer op.",
   "privacy.contact1Html": "Wil je een bestand melden? Gebruik het <a href=\"{report}\">meldformulier</a>.",
-  "og.headline": "Deel bestanden tot 50 GB.",
-  "og.subline": "Links die verlopen · geen account",
-  "og.expires": "Verloopt over 7 dagen",
+  "og.headline": "Deel bestanden tot\u00a050\u00a0GB.",
+  "og.subline": "Links die verlopen, geen account.",
   "og.imageAlt": "fyl.at: deel bestanden tot 50 GB met een link die vanzelf verloopt, zonder account."
 }

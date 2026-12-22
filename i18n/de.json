@@ -8,6 +8,7 @@
   "common.privacy": "Datenschutz",
   "common.forAgents": "Für KI-Agenten",
   "common.source": "Quellcode",
+  "common.yutt": "fyl.at, ein YUTT-Projekt",
   "common.agentsTitle": "So nutzen Agenten fyl.at",
   "common.theme": "Farbschema",
   "common.themeIs": "Farbschema: {name}",
@@ -122,7 +123,7 @@
   "home.description": "Dateien bis 50 GB per Link teilen – gültig von 5 Minuten bis zu 7 Tagen oder für genau einen Download. Ohne Konto.",
   "home.ogDescription": "Dateien bis 50 GB per Link teilen. Ohne Konto.",
   "home.skip": "Zum Upload springen",
-  "home.introHtml": "Teile Dateien bis 50&nbsp;GB per Link auf Zeit – <span class=\"nowrap\">ohne Anmeldung.</span>",
+  "home.introHtml": "Teile Dateien bis 50&nbsp;GB per Link auf Zeit&nbsp;– <span class=\"nowrap\">ohne Anmeldung.</span>",
   "home.headLive": "Dein Link ist schon aktiv",
   "home.headReady": "Bereit zum Teilen",
   "home.headPaused": "Upload pausiert",
@@ -704,8 +705,7 @@
   "privacy.browser8Html": "Zum Löschen nutze „Dieses Gerät vergessen“ unter „Letzte Uploads“ oder lösche die Daten dieser Website in deinem Browser. Die Website setzt keine Cookies und lädt keine Skripte, Schriften oder Tracker von anderen Websites, außer Turnstile im Meldeformular, wenn es aktiviert ist; das Formular hat eine eigene Adresse, report.fyl.at, damit Turnstile nie dort läuft, wo diese Website deine Daten ablegt.",
   "privacy.cli1Html": "<code>fyl</code> fragt höchstens einmal am Tag nach einem erfolgreichen Befehl <code>/cli/version.json</code> bei fyl.at ab, um dir zu sagen, wenn es eine neuere Version gibt. Dabei geht nur der User-Agent von fyl mit (etwa <code>fyl-cli/1.0.1</code>), nichts über dich oder deine Dateien. Auf deinem Computer speichert fyl nur den Zeitpunkt dieser Abfrage, in seinem Cache-Ordner. <code>FYL_NO_UPDATE_CHECK=1</code> schaltet sie ab; in CI und wenn die Meldungen von fyl nicht in einem Terminal landen, fällt sie ohnehin weg. <code>fyl update</code> lädt eine neue Version nur, wenn du es aufrufst. Sonst speichert die CLI nichts auf deinem Computer.",
   "privacy.contact1Html": "Um eine Datei zu melden, nutze das <a href=\"{report}\">Meldeformular</a>.",
-  "og.headline": "Dateien bis 50 GB teilen.",
-  "og.subline": "Link auf Zeit · ohne Konto",
-  "og.expires": "Läuft ab in 7 Tagen",
+  "og.headline": "Dateien bis 50\u00a0GB teilen.",
+  "og.subline": "Link auf Zeit, ohne Konto.",
   "og.imageAlt": "fyl.at: Dateien bis 50 GB per Link auf Zeit teilen, ohne Konto."
 }

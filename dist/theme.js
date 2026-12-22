@@ -1,7 +1,7 @@
 // Runs in <head> before first paint, on every page. It drops an unfinished upload's record whose window has closed.
 // The colour theme: System (default) leaves it to the CSS media query; Light or Dark pin it with html[data-theme].
-// Then, once the page is parsed, the popover menus every page shares: placed under (or above) their trigger and grown
-// out of it, instant when opened from the keyboard, with arrow keys, Home and End. Escape and light dismiss come from
+// Then, once the page is parsed, the popover menus every page shares: placed under (or above) their trigger and opened
+// from that edge, instant when opened from the keyboard, with arrow keys, Home and End. Escape and light dismiss come from
 // the Popover API.
 (() => {
   'use strict';
@@ -18,7 +18,7 @@
     if (ios || !(window.showDirectoryPicker || 'webkitdirectory' in document.createElement('input'))) document.documentElement.classList.add('no-folders');
   } catch {}
   const KEY = 'fyl-theme', root = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)');
-  const COLOURS = {light: '#f5f7fb', dark: '#070b14'}, ICONS = {system: 'monitor', light: 'sun', dark: 'moon'}, NAMES = {system: 'System', light: 'Light', dark: 'Dark'};
+  const COLOURS = {light: '#FCFCFB', dark: '#001B14'}, ICONS = {system: 'monitor', light: 'sun', dark: 'moon'}, NAMES = {system: 'System', light: 'Light', dark: 'Dark'};
   // The trigger's name says the choice in the page's language: its data-label ("Colour theme: {name}") with the menu
   // item's own text; a page without them (the dashboard) keeps the English names.
   const nameOf = theme => document.querySelector('[data-theme-choice="' + theme + '"] span')?.textContent || NAMES[theme];
@@ -65,7 +65,7 @@
     const left = frame ? frame.left : centre ?? Math.max(8, right ? box.right - width : Math.min(box.left, innerWidth - width - 8));
     menu.style.left = left + 'px';
     menu.style.top = (below ? box.bottom + gap : box.top - gap - height) + 'px';
-    menu.style.setProperty('--origin', Math.min(width - 12, Math.max(12, box.left + box.width / 2 - left)).toFixed(0) + 'px ' + (below ? '0' : '100%'));
+    menu.style.setProperty('--cut', below ? '0 0 100%' : '100% 0 0'); // it opens from the edge at its trigger (styles.css)
   }
   document.addEventListener('DOMContentLoaded', () => {
     apply();

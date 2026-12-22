@@ -18,10 +18,19 @@ Shipped byte for byte as their authors publish them (`dist/vendor/` is in `KEPT`
 
 | Font | Files | License | Notice |
 | --- | --- | --- | --- |
-| [IBM Plex Sans](https://github.com/IBM/plex) | `dist/fonts/plex-sans-400.woff2`, `-600`, `-700` | SIL Open Font License 1.1 | [`OFL-IBM-Plex.txt`](dist/fonts/OFL-IBM-Plex.txt), copyright 2017 IBM Corp., Reserved Font Name "Plex" |
-| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | `dist/fonts/jetbrains-mono-400.woff2` | SIL Open Font License 1.1 | [`OFL-JetBrains-Mono.txt`](dist/fonts/OFL-JetBrains-Mono.txt), copyright 2020 The JetBrains Mono Project Authors |
+| [Archivo](https://github.com/Omnibus-Type/Archivo) 2.001 | `dist/fonts/archivo-400-800.woff2` | SIL Open Font License 1.1 | [`OFL-Archivo.txt`](dist/fonts/OFL-Archivo.txt), copyright 2020 The Archivo Project Authors |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) 2.211 | `dist/fonts/jetbrains-mono-400-500.woff2` | SIL Open Font License 1.1 | [`OFL-JetBrains-Mono.txt`](dist/fonts/OFL-JetBrains-Mono.txt), copyright 2020 The JetBrains Mono Project Authors |
 
-The fonts are licensed separately from the software, as the OFL requires; the AGPL does not apply to them.
+Both files are modified versions: the authors' variable fonts, reduced to the weights in the file name (Archivo at its
+normal width) and to the characters the site needs, and converted to WOFF2. Neither license declares a Reserved Font Name,
+so the subsets keep the names. The fonts are licensed separately from the software, as the OFL requires; the AGPL does
+not apply to them.
+
+## Names and logos
+
+The names and logos of fyl.at and YUTT, among them the YUTT wordmark in the pages' footers and the fyl.at mark in the
+header, the icons and the link previews, are not covered by the AGPL license grant. The license therefore gives no
+permission to use them for a copy or a modified version.
 
 ## Test vectors
 

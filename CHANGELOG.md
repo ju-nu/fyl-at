@@ -2,9 +2,31 @@
 
 ## Unreleased
 
-- **Link preview:** the og:image picture puts the logo, headline and subline in its centre 600 px, so apps that show a
-  square or 4:3 crop (iMessage, Telegram, Teams, Slack in compact mode) no longer cut the text off; file cards at the
-  sides are decoration. Its URL carries `?v=` and a hash of the picture, so previews cached by image URL refresh.
+- **New look:** fyl.at is a YUTT project and now wears YUTT's design on every page, light and dark: deep green on
+  off-white, square edges, the typeface Archivo, and one line that runs from the headline into the terminal and there
+  becomes the yellow-green bar. The upload stays first, and every step and option is where it was. The footer
+  names YUTT as the sender ([DESIGN.md](DESIGN.md)).
+- **Closed links:** the page for a link that expired, was used or was deleted now shows what happened: the line between
+  the file and you is cut. A page waiting for an upload and an encrypted link without its key have a small drawing too.
+- **Upload page:** a click right after choosing a file counts. For about 300 ms, while the file moved into its place, a
+  click on an option or on *Upload and get link* was lost.
+- **Commands:** they look like a terminal everywhere: a dark line with the program, its options and the file or link in
+  colours of their own, a copy button at its end, and the output under it.
+- **Small laptops:** once a file is chosen, *Upload and get link* stays at the bottom of a low window, as on phones,
+  instead of below its edge.
+- **Copying by hand:** where the browser blocks copying, the whole link stays selected in its field. The selection was
+  lost as soon as the field grew.
+- **Phones:** an option that is on carries a tick in its corner, not only a colour.
+- **High-contrast mode:** the progress and lifetime lines are visible.
+- **Link preview:** a new picture in the same design. The name, headline and subline sit in the centre 630 px, so apps
+  that show a square or 4:3 crop (iMessage, Telegram, Teams, Slack in compact mode) don't cut the text off. Its URL
+  carries `?v=` and a hash of the picture, so previews cached by image URL refresh. The favicon and the touch icon are
+  new as well.
+- **Dashboard:** the admin page in the same design, with panels instead of separate cards; the bar of the hour or day
+  still running is hollow. Every figure is where it was.
+- **License:** the names and logos of fyl.at and YUTT are not covered by the AGPL license grant
+  ([notices](THIRD-PARTY-NOTICES.md#names-and-logos)). The fonts are now Archivo and JetBrains Mono, both under the OFL;
+  IBM Plex Sans is gone.
 
 ## 1.0.2 — 2026-12-15
 

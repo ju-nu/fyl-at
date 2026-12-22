@@ -277,7 +277,9 @@
     if (command !== text) {
       command = text;
       const [program, quoted] = [text.slice(0, text.indexOf(" '")), text.slice(text.indexOf(" '") + 1)];
-      $('curl-command').innerHTML = escapeHTML(program) + ' ' + breakable(quoted.slice(0, -8)) + '<span class="nowrap">' + escapeHTML(quoted.slice(-8)) + '</span>';
+      // Each part has a class for its colour: the program, its flags, the quoted link.
+      const words = program.split(' ').map((word, index) => index && word[0] !== '-' ? escapeHTML(word) : '<span class="' + (index ? 'flag' : 'cmd') + '">' + escapeHTML(word) + '</span>');
+      $('curl-command').innerHTML = words.join(' ') + ' <span class="str">' + breakable(quoted.slice(0, -8)) + '<span class="nowrap">' + escapeHTML(quoted.slice(-8)) + '</span></span>';
     }
     // What curl prints before it saves the file: its password prompt, or its first wait while the upload runs.
     set('curl-output', E2EE ? '' : [...(data.protected ? ['Enter host password for user \'fyl\':'] : []), ...(state === 'uploading' ? ['Warning: Problem : HTTP error. Will retry in 10 seconds. 117 retries left.'] : [])].join('\n'));
@@ -409,7 +411,7 @@
     if (Date.now() - lastPoll < 2000) schedule(2000); else poll();
   });
   // A protected file is loaded again (as GET), which then asks for the password; any other starts downloading: the
-  // line fills and turns green, then Download takes the status row's place. An encrypted page changes in place, so the
+  // line fills, then Download takes the status row's place. An encrypted page changes in place, so the
   // key in its address never crosses a navigation, and waits for a click (§9.5).
   function finished(info) {
     if (E2EE) {
@@ -849,7 +851,7 @@
   if (E2EE) check();
   if (data.state === 'gone') return;
   setInterval(tick, 1000);
-  // The field is focused only with a fine pointer, so a phone keyboard doesn't cover the card. A wrong password shakes
+  // The field is focused only with a fine pointer, so a phone keyboard doesn't cover the card. A wrong password moves
   // the field once; #password-message, a live region the field is described by, says it once.
   if (data.state === 'protected' && root.dataset.error !== 'paused' && finePointer()) $(E2EE && !e.key ? 'key' : 'password').focus();
   // An encrypted link without a usable key focuses the key field the same way (not while a key from the address is

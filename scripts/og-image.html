@@ -1,40 +1,33 @@
 <!doctype html>
 <!-- The link-preview picture (1200×630) that scripts/og_images.mjs renders once per language into dist/og/<lang>.jpg.
-     Everything that carries meaning sits in the centre 600 px: many apps (iMessage, Telegram, Teams, Slack in compact
-     mode) show only a square or 4:3 crop from the middle. The file cards at the sides are decoration and may be cut. -->
+     Everything that carries meaning sits in the centre 630 px (x 285 to 915): many apps (iMessage, Telegram, Teams, Slack
+     in compact mode) show only a square or 4:3 crop from the middle. The files on the left may be cut, the free field on
+     the right too; the Balken runs in from the crop's edge.
+     Many files, one link: a pile of sheets, one line out of the front one, and in the field the line goes on as the one
+     Balken, which ends, as the link does (drawn in the exact colours after an ElevenLabs draft). Sizes are set for a chat that shows the picture 320 px wide: text at least 45 px (12 px there),
+     the Balken 16 px (4 px there, a quarter of the headline's cap height) and 464 px long, just under 1 % of the area.
+     One sender: the product. The YUTT wordmark has no place here (it would need 414 px and an empty square for itself). -->
 <html><head><meta charset="utf-8"><style>
-@font-face{font-family:Plex;src:url(../dist/fonts/plex-sans-400.woff2);font-weight:400}
-@font-face{font-family:Plex;src:url(../dist/fonts/plex-sans-700.woff2);font-weight:700}
-@font-face{font-family:Mono;src:url(../dist/fonts/jetbrains-mono-400.woff2)}
+@font-face{font-family:Archivo;src:url(../dist/fonts/archivo-400-800.woff2);font-weight:400 800}
 html,body{margin:0}
-.card{width:1200px;height:630px;box-sizing:border-box;position:relative;overflow:hidden;font-family:Plex;color:#f1f5fb;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  background:radial-gradient(560px 420px at 50% 34%,rgb(91 140 255/.30),transparent 70%),radial-gradient(700px 420px at 100% 110%,rgb(63 110 245/.16),transparent 60%),radial-gradient(700px 420px at 0% -10%,rgb(63 110 245/.14),transparent 60%),linear-gradient(160deg,#0d1424,#070b14)}
-.mark{width:132px;height:132px;border-radius:36px;display:grid;place-items:center;background:linear-gradient(135deg,#5b8cff,#3f6ef5);box-shadow:0 24px 70px -14px rgb(91 140 255/.85),inset 0 1px 0 rgb(255 255 255/.3)}
-.mark svg{width:86px;height:86px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.mark .fill{fill:#fff;stroke:none}
-.wordmark{margin-top:22px;font-size:60px;font-weight:700;letter-spacing:-.02em;line-height:1}
-.dot{color:#7ea4ff}
-h1{margin:26px 0 0;width:600px;font-size:64px;line-height:1.06;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
-p{margin:18px 0 0;width:600px;font-size:30px;line-height:1.3;color:#a9b6cf;white-space:nowrap}
-/* Decoration: file cards drifting in from both sides, with the link they become. */
-.file{position:absolute;width:200px;padding:22px 24px;box-sizing:border-box;border-radius:24px;text-align:left;background:rgb(255 255 255/.05);border:1px solid rgb(255 255 255/.1);box-shadow:0 30px 60px -30px rgb(0 0 0/.8)}
-.file i{display:block;width:52px;height:64px;border-radius:10px;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));position:relative}
-.file i::after{content:attr(data-ext);position:absolute;left:0;right:0;bottom:8px;text-align:center;font:700 14px Plex;font-style:normal;color:#fff;letter-spacing:.04em}
-.file b{display:block;margin-top:16px;font-size:22px;color:#e6edf9}
-.file span{display:block;margin-top:4px;font-size:20px;color:#8a97b2}
-.f1{left:56px;top:70px;transform:rotate(-8deg);--c:#f59e0b}
-.f2{left:52px;top:350px;transform:rotate(5deg);--c:#22c55e}
-.f3{right:64px;top:86px;transform:rotate(7deg);--c:#ec4899}
-.link{position:absolute;right:36px;bottom:60px;transform:rotate(-4deg);padding:18px 22px;border-radius:20px;background:rgb(255 255 255/.05);border:1px solid rgb(255 255 255/.1);text-align:left}
-.url{font-family:Mono;font-size:24px;color:#e6edf9}.url b{color:#7ea4ff;font-weight:400}
-.expires{display:inline-block;margin-top:12px;font-size:19px;font-weight:700;color:#86efac;background:rgb(34 197 94/.14);border:1px solid rgb(34 197 94/.35);padding:6px 14px;border-radius:999px;white-space:nowrap}
+.card{width:1200px;height:630px;position:relative;overflow:hidden;font-family:Archivo;background:#fcfcfb;color:#fcfcfb}
+.card>*{position:absolute}
+.field{left:240px;right:0;top:0;bottom:0;background:#013f32}
+.bar{left:240px;top:422px;width:464px;height:16px;background:#e7fe25}
+.sheet{left:0;top:0;width:240px;height:630px;fill:none;stroke:#121a17;stroke-width:6;stroke-linecap:butt;stroke-linejoin:miter}
+.sheet .paper{fill:#fff}
+.brand{left:328px;top:52px;display:flex;align-items:center;gap:20px;font-size:56px;line-height:56px;font-weight:700;letter-spacing:-.02em}
+.brand svg{width:48px;height:48px;fill:currentColor}
+/* The headline stands on the Balken: a longer one grows upwards, up to three lines. */
+.head{left:328px;top:146px;width:552px;height:252px;display:flex;align-items:flex-end}
+h1{margin:0 0 0 -4px;width:100%;font-size:96px;line-height:1;font-weight:700;letter-spacing:-.025em} /* -4 px: the stems stand flush with the mark */
+.sub{left:328px;top:462px;width:552px;height:112px}
+p{margin:0;font-size:48px;line-height:56px;color:#a9c9be}
+p span{display:block;white-space:nowrap}
 </style></head><body><div class="card">
-<div class="file f1"><i data-ext="ZIP"></i><b>export.zip</b><span data-size="12.4 GB"></span></div>
-<div class="file f2"><i data-ext="MOV"></i><b>final_v3.mov</b><span data-size="4.2 GB"></span></div>
-<div class="file f3"><i data-ext="PDF"></i><b>scan.pdf</b><span data-size="2.1 MB"></span></div>
-<div class="link"><div class="url">fyl.at/d/<b>k7Qm2xR9</b></div><span class="expires" id="expires"></span></div>
-<div class="mark"><svg viewBox="0 0 24 24"><path class="fill" d="M5.5 6H10v4a2.5 2.5 0 0 0 2.5 2.5h3v6a2.5 2.5 0 0 1-2.5 2.5H5.5A2.5 2.5 0 0 1 3 18.5v-10A2.5 2.5 0 0 1 5.5 6Z"/><path d="M14.5 8.5 20 3M15.5 3H20v4.5"/></svg></div>
-<div class="wordmark">fyl<span class="dot">.</span>at</div>
-<h1 id="headline"></h1><p id="subline"></p>
+<div class="field"></div><div class="bar"></div>
+<svg class="sheet" viewBox="0 0 240 630"><g stroke-width="5"><path fill="#edf0ee" d="M-40 60H150V700H-40Z"/><path fill="#d3d9d6" d="M40 118H206V700H40Z"/><path fill="#dcedec" d="M-40 176H164V700H-40Z"/></g><path class="paper" d="M-40 236H100L176 344V700H-40Z"/><path d="M0 430H240"/></svg>
+<div class="brand"><svg viewBox="4 4 24 24"><path d="M4 6h8v14h10v8H4ZM16 4h12v12h-4V8h-8ZM23 6l3 3-9 9-3-3Z"/></svg>fyl.at</div>
+<div class="head"><h1 id="headline"></h1></div>
+<div class="sub"><p id="subline"></p></div>
 </div></body></html>
