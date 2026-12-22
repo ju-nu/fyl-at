@@ -4,6 +4,7 @@ import {
   secret, configured, closedOutcome, previewType, pictureOf, PREVIEW_BYTES, plaintextSize, fromBase64url, digestBytes, HEAD_BYTES, META_BYTES, kind,
 } from './shared';
 import { CATEGORIES, DECISIONS, reports, validCase } from './reports';
+import { typePicture } from './picture';
 import { accessOf, adminHostOf, reportHostOf } from './access';
 import { fake, pageView, stats, type PageKind, type Visitor } from './stats';
 import { billing } from './billing';
@@ -668,6 +669,25 @@ async function preview(request: Request, env: Env, id: string) {
   } });
 }
 
+/**
+ * /og/file/<extension>.png, the picture previewTags() names for a file that shows none of its own. Drawn on the first
+ * request (about 750 KB of pixels to compress) and kept a day by the edge cache, chat apps and browsers; DOWNLOAD_RATE
+ * limits how many a network can have drawn.
+ */
+async function typeImage(request: Request, env: Env, ctx: ExecutionContext, extension: string, ip: string) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') throw new ApiError(405, 'Use GET or HEAD.');
+  const cache = caches.default, key = new URL(`/og/file/${extension}.png`, request.url).href;
+  let response = await cache.match(key);
+  if (!response) {
+    await rate(env, 'DOWNLOAD_RATE', ip);
+    const picture = await typePicture(extension, () => env.ASSETS.fetch(new Request(new URL('/og/type.bin', request.url))));
+    response = new Response(picture, { headers: { 'Content-Type': 'image/png', 'Content-Length': String(picture.length), 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'" } });
+    ctx.waitUntil(cache.put(key, response.clone()));
+  }
+  return request.method === 'HEAD' ? new Response(null, response) : response;
+}
+
 interface PageData {
   state: 'ready' | 'protected' | 'unlocked' | 'uploading' | 'gone'; id: string | null; name: string | null; size: number | null;
   type: string | null; ext: string | null; expiresAt: number | null; once: boolean; protected: boolean; risky: boolean;
@@ -686,8 +706,8 @@ interface PageData {
  * Open Graph and Twitter tags for chat link previews, in the language of the page (`text`, the messages of the generated
  * page it is written into). A shown transfer gets its name, "size · type · expires in …" ("still uploading" while it is)
  * and its canonical link; an image that previews may show (see preview(): ready, not one-time, at most PREVIEW_BYTES,
- * named as an image type) also gets its picture, every other file the drawing of its type (dist/og/file/<extension>.png,
- * ready-made, so nothing about the file goes into it but the extension its name shows anyway). A protected link (unlocked
+ * named as an image type) also gets its picture, every other file a drawing with its extension (typeImage(); nothing else
+ * about the file goes into it, and its name shows the extension anyway). A protected link (unlocked
  * too) and an encrypted one keep generic text, with a lock on the drawing: no name, no type. A gone one (quarantined too)
  * has no picture. The colour is the stripe some apps draw beside the preview: the page's own two theme colours come
  * first and match every browser, so only an app that takes the last one gets it.
@@ -706,7 +726,7 @@ function previewTags(data: PageData, text: ReturnType<typeof messagesOf>) {
   const image = name !== null && data.state === 'ready' && !data.once && data.url && (data.size || 0) <= PREVIEW_BYTES ? previewType(name) : null;
   if (image && name !== null) tags.push(['og:image', `${data.url}?preview=1`], ['og:image:type', image], ['og:image:alt', name], ['twitter:card', 'summary_large_image']);
   else if (data.state === 'gone' || !data.url) tags.push(['twitter:card', 'summary']);
-  else tags.push(['og:image', `${new URL(data.url).origin}/og/file/${name === null ? 'locked' : pictureOf(name)}.png`], ['og:image:type', 'image/png'], ['og:image:width', '1200'], ['og:image:height', '630'],
+  else tags.push(['og:image', `${new URL(data.url).origin}${name === null ? '/og/locked.png' : pictureOf(name)}`], ['og:image:type', 'image/png'], ['og:image:width', '1200'], ['og:image:height', '630'],
     ['og:image:alt', name === null ? tags.find(([tag]) => tag === 'og:title')?.[1] || 'fyl.at' : text.type(data.type || 'file')], ['twitter:card', 'summary_large_image']);
   tags.push(['theme-color', '#013F32']);
   const attribute = (value: string) => value.replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`);
@@ -1130,6 +1150,8 @@ export default {
         return request.method === 'HEAD' ? new Response(null, { status: health.status, headers: health.headers }) : health;
       }
       if (path.startsWith('/d/')) return await download(request, env, ctx, linkId(path), ip, subscriber, base);
+      const pictured = /^\/og\/file\/([a-z0-9]{1,10})\.png$/.exec(path);
+      if (pictured) return await typeImage(request, env, ctx, pictured[1], ip);
       // The dashboard's files exist on the admin host only.
       if (path === '/admin' || path.startsWith('/admin/')) return NOT_FOUND();
       // The download service worker answers /_dl/<token> itself, inside the browser; a request that reaches the Worker

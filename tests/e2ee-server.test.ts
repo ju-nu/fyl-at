@@ -360,7 +360,7 @@ describe('/d/ for encrypted transfers (docs/E2EE.md §9.5, §12.2)', () => {
       // No address of the file in the page, so without JavaScript nothing opens it.
       expect(page).not.toContain(`href="https://fyl.at/d/${id}`);
       expect(page).toContain('<meta property="og:title" content="An encrypted file on fyl.at">');
-      expect(page).toContain('<meta property="og:image" content="https://fyl.at/og/file/locked.png">');
+      expect(page).toContain('<meta property="og:image" content="https://fyl.at/og/locked.png">');
       expect(page).not.toMatch(/Quarterly|fyl-[\w-]{8}\.age/);
     }
     expect(await record(id)).toMatchObject({ downloads: 0 });

@@ -22,9 +22,8 @@ export const PREVIEW_BYTES = 8 * 1024 * 1024;
 const PREVIEW_TYPES = new Map([['png', 'image/png'], ['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg'], ['gif', 'image/gif'], ['webp', 'image/webp'], ['avif', 'image/avif']]);
 /** The image type a file name says, of those previews show, or null. */
 export const previewType = (name: string) => PREVIEW_TYPES.get(/\.([a-z0-9]{1,10})$/i.exec(name)?.[1].toLowerCase() || '') ?? null;
-// Download page labels for the "size · type" line; any other extension reads "XYZ file". Each extension has its
-// link-preview picture, dist/og/file/<extension>.png (scripts/og_images.mjs renders them from this list).
-export const TYPES = new Map(Object.entries({
+// Download page labels for the "size · type" line; any other extension reads "XYZ file".
+const TYPES = new Map(Object.entries({
   'ZIP archive': 'zip', '7-Zip archive': '7z', 'RAR archive': 'rar', 'TAR archive': 'tar', 'gzip archive': 'gz tgz', 'bzip2 archive': 'bz2',
   'XZ archive': 'xz', 'Zstandard archive': 'zst', 'PDF document': 'pdf', 'Word document': 'doc docx docm', 'text document': 'odt rtf pages',
   'Excel spreadsheet': 'xls xlsx xlsm', 'spreadsheet': 'ods numbers csv', 'PowerPoint presentation': 'ppt pptx pptm', 'presentation': 'odp key',
@@ -46,8 +45,8 @@ export const RISKY = new Set(('exe com scr pif msi msix msixbundle appx appxbund
   + 'docm dotm xlsm xltm xlam pptm potm ppam ppsm sldm '
   + 'html htm xhtml shtml svg mht mhtml one library-ms search-ms settingcontent-ms desktop scpt').split(' '));
 const extensionOf = (name: string) => /\.([a-z0-9]{1,10}|[a-z0-9]{1,20}-ms)$/i.exec(name)?.[1].toLowerCase() || '';
-/** The link-preview picture for a file name: that of its extension, or `file` for one that has none. */
-export const pictureOf = (name: string) => TYPES.has(extensionOf(name)) ? extensionOf(name) : 'file';
+/** The path of a file's link-preview picture: its extension drawn on a sheet (src/picture.ts), or a plain sheet without one. */
+export const pictureOf = (name: string) => /^[a-z0-9]{1,10}$/.test(extensionOf(name)) ? `/og/file/${extensionOf(name)}.png` : '/og/file.png';
 /**
  * The page's file badge (at most 4 characters), type label and program warning for a file name. The extension is what
  * follows the last dot: 1 to 10 letters and digits, or up to 20 and `-ms` (`.library-ms`), in any case.

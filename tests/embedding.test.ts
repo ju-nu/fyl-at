@@ -64,8 +64,8 @@ function tagsOf(page: string) {
   return tags;
 }
 const generic = (title: string, description: string) => ({ 'og:site_name': 'fyl.at', 'og:type': 'website', 'og:locale': 'en_GB', 'og:title': title, 'og:description': description, 'twitter:card': 'summary' });
-/** The ready-made drawing of a file type (or `file`, `locked`) that every link without a picture of its own shows. */
-const drawing = (name: string, alt: string) => ({ 'og:image': `https://fyl.at/og/file/${name}.png`, 'og:image:type': 'image/png', 'og:image:width': '1200', 'og:image:height': '630', 'og:image:alt': alt, 'twitter:card': 'summary_large_image' });
+/** The drawing of a file type (`file/<extension>`), or `locked`, that every link without a picture of its own shows. */
+const drawing = (name: string, alt: string) => ({ 'og:image': `https://fyl.at/og/${name}.png`, 'og:image:type': 'image/png', 'og:image:width': '1200', 'og:image:height': '630', 'og:image:alt': alt, 'twitter:card': 'summary_large_image' });
 
 describe('hotlink protection', () => {
   it('answers every combination of Sec-Fetch-Site and Sec-Fetch-Dest, for GET and HEAD, on the link and the file', async () => {
@@ -169,16 +169,16 @@ describe('chat link previews', () => {
       const { html: text } = await pageOf(await call(archive.path, { headers: { Accept: html } }));
       expect(text.slice(0, text.indexOf('</head>'))).not.toContain('<b>');
       expect(tagsOf(text)).toEqual({ 'og:site_name': 'fyl.at', 'og:type': 'website', 'og:locale': 'en_GB', 'og:title': 'a "quoted" <b>&\'x\'.zip',
-        'og:description': `2.9\u00a0KB · ZIP archive · expires in ${when}`, 'og:url': archive.receipt.url, ...drawing('zip', 'ZIP archive') });
+        'og:description': `2.9\u00a0KB · ZIP archive · expires in ${when}`, 'og:url': archive.receipt.url, ...drawing('file/zip', 'ZIP archive') });
     }
     // Still uploading: no expiry yet, and only the drawing.
     const early = await init(PREVIEW_BYTES, false, 'later.png');
     expect(tagsOf((await pageOf(await call(`/d/${early.uploadId}`, { headers: { Accept: html } }))).html)).toEqual({ 'og:site_name': 'fyl.at', 'og:type': 'website', 'og:locale': 'en_GB',
-      'og:title': 'later.png', 'og:description': '8.0\u00a0MB · PNG image · still uploading', 'og:url': early.url, ...drawing('png', 'PNG image') });
+      'og:title': 'later.png', 'og:description': '8.0\u00a0MB · PNG image · still uploading', 'og:url': early.url, ...drawing('file/png', 'PNG image') });
     expect((await post('/api/upload/abort', early)).status).toBe(200);
     // A one-time link shows its name and type, but never its picture.
     const once = await upload('once.png', PNG, { once: true });
-    expect(tagsOf((await pageOf(await call(once.path, { headers: { Accept: html } }))).html)).toMatchObject({ 'og:title': 'once.png', ...drawing('png', 'PNG image') });
+    expect(tagsOf((await pageOf(await call(once.path, { headers: { Accept: html } }))).html)).toMatchObject({ 'og:title': 'once.png', ...drawing('file/png', 'PNG image') });
   });
 
   it('keeps generic text for protected, quarantined and gone links', async () => {
@@ -300,7 +300,7 @@ describe('chat link previews', () => {
         expect(refused.status, `${method} ${name}`).toBe(404);
         await refused.text();
       }
-      if (!/\.(png|avif)$/.test(name)) expect(tagsOf((await pageOf(await call(path, { headers: { Accept: html } }))).html)['og:image'], name).toMatch(/^https:\/\/fyl\.at\/og\/file\/[a-z0-9]+\.png$/);
+      if (!/\.(png|avif)$/.test(name)) expect(tagsOf((await pageOf(await call(path, { headers: { Accept: html } }))).html)['og:image'], name).toMatch(/^https:\/\/fyl\.at\/og\/file(\/[a-z0-9]+)?\.png$/);
     }
   });
 
@@ -343,7 +343,7 @@ describe('chat link previews', () => {
     larger.set(PNG);
     const big = await upload('larger.png', larger);
     await refused(big.path, 'too large');
-    expect(tagsOf((await pageOf(await call(big.path, { headers: { Accept: html } }))).html)).toMatchObject(drawing('png', 'PNG image'));
+    expect(tagsOf((await pageOf(await call(big.path, { headers: { Accept: html } }))).html)).toMatchObject(drawing('file/png', 'PNG image'));
     // Nothing counted a download or opened a session; the one-time link still downloads whole for its first client.
     for (const { session } of [fits, big]) expect(await record(session.uploadId)).toMatchObject({ downloads: 0 });
     const download = await call(once.path, { headers: { 'User-Agent': 'curl/8.5.0', Accept: '*/*' } });
