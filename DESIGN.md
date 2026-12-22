@@ -354,6 +354,7 @@ The private link is never shown in full on screen, including in the terminal com
 - It uses transitions, so rapid repeats retarget.
 - Its timer pauses while the tab is hidden and while the pointer or focus is on it, then gives 2.5 s more.
 - Its message is announced through the page's live region; the toast itself is not a live region.
+- Browsers without the Popover API (Chrome before 114, Firefox before 125, Safari before 17) show it by a class, under an open dialog. The menus and their buttons are gone there, and the drop zone opens the file picker directly.
 - It offers *Undo* where an action can be reversed.
 
 **Download page states.**
@@ -549,7 +550,7 @@ The operator's dashboard on `admin.fyl.at` (`dist/admin/`) uses the site's style
   - After the Upload morph, focus is on *Copy link* (on the panel's heading until the link arrives). After Cancel and *Change options*, on Upload. After *Send another file* and after removing the chosen file, on the picker. After *Forget this device*, on the picker. After a failure, on *Upload again*. After unlocking, the download starts by itself.
   - A skip link is on every page.
 - **Screen readers.**
-  - One polite live region announces: file chosen, upload started or resumed, upload paused, upload complete, each copy, cancel, every toast message, the end of a password pause, and a closed link. A wrong password is said once, by the message the field is described by (itself a live region).
+  - One polite live region announces (a second one inside the CLI dialog does while it is open, because the page behind a dialog is inert): file chosen, upload started or resumed, upload paused, upload complete, each copy, cancel, every toast message, the end of a password pause, and a closed link. A wrong password is said once, by the message the field is described by (itself a live region).
   - A swapped label (Copy / Copied, the headings, the chip) hides its other half with `visibility: hidden` once it has faded, so accessible names hold only the shown one. The drag layer's text and the sr-only "Upload a file" heading are hidden whenever they don't apply.
   - On phones the page heading stays for screen readers (visually hidden) once the upload starts.
   - While a management link loads, the panel reads "Loading your link…" and is `aria-busy`.

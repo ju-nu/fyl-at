@@ -51,7 +51,7 @@ describe('Turnstile on the report form', () => {
     const { receipt } = await file(), { spy } = siteverify(passed());
     for (const extra of [{}, { TURNSTILE_SITE_KEY: KEYS.TURNSTILE_SITE_KEY }, { TURNSTILE_SECRET: KEYS.TURNSTILE_SECRET }, { TURNSTILE_SITE_KEY: ' ', TURNSTILE_SECRET: KEYS.TURNSTILE_SECRET }] as Record<string, string>[]) {
       expect((await report(complete(receipt.url), extra)).status, JSON.stringify(extra)).toBe(201);
-      expect(await config(extra), JSON.stringify(extra)).toEqual({ maxFileBytes: 53687091200, e2ee: true });
+      expect(await config(extra), JSON.stringify(extra)).toEqual({ maxFileBytes: 53687091200, e2ee: true, now: expect.any(Number) });
     }
     expect(spy).not.toHaveBeenCalled();
     // Readiness is on the admin host, whose Access check fetches the team's keys: siteverify's stub goes first.
@@ -67,7 +67,7 @@ describe('Turnstile on the report form', () => {
 
   it('hands the page the site key once it is on, and accepts a report with a token siteverify passes', async () => {
     const { receipt } = await file(), { forms } = siteverify(passed());
-    expect(await config(KEYS)).toEqual({ maxFileBytes: 53687091200, e2ee: true, turnstileSiteKey: KEYS.TURNSTILE_SITE_KEY });
+    expect(await config(KEYS)).toEqual({ maxFileBytes: 53687091200, e2ee: true, now: expect.any(Number), turnstileSiteKey: KEYS.TURNSTILE_SITE_KEY });
     const sent = await report(complete(receipt.url, { turnstile: 'token-from-the-widget' }));
     expect(sent.status, JSON.stringify(sent.body)).toBe(201);
     expect(sent.body.case).toMatch(/^R-/);

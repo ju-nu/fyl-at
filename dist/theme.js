@@ -11,11 +11,12 @@
     const pending = JSON.parse(localStorage.getItem('fyl-upload') || 'null');
     if (pending?.uploadId && !(Date.now() < pending.created + 86400000)) localStorage.removeItem('fyl-upload');
   } catch {}
-  // The upload page's drop zone says "file or folder" where the browser can pick folders (not iOS or iPadOS); set
-  // before the first paint so its text doesn't change under the reader (app.js decides for good, FOLDERS).
+  // The upload page's drop zone says "file or folder" where the browser can pick folders (not iOS or iPadOS) and open
+  // the menu that asks which (the Popover API); set before the first paint so its text doesn't change under the reader
+  // (app.js decides for good, FOLDERS).
   try {
     const ios = /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (ios || !(window.showDirectoryPicker || 'webkitdirectory' in document.createElement('input'))) document.documentElement.classList.add('no-folders');
+    if (ios || !('showPopover' in document.documentElement) || !(window.showDirectoryPicker || 'webkitdirectory' in document.createElement('input'))) document.documentElement.classList.add('no-folders');
   } catch {}
   const KEY = 'fyl-theme', root = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)');
   const COLOURS = {light: '#FCFCFB', dark: '#001B14'}, ICONS = {system: 'monitor', light: 'sun', dark: 'moon'}, NAMES = {system: 'System', light: 'Light', dark: 'Dark'};
@@ -67,6 +68,8 @@
     menu.style.top = (below ? box.bottom + gap : box.top - gap - height) + 'px';
     menu.style.setProperty('--cut', below ? '0 0 100%' : '100% 0 0'); // it opens from the edge at its trigger (styles.css)
   }
+  // A browser without the Popover API doesn't know the selector and throws; no menu is ever open there.
+  const isOpen = menu => 'showPopover' in menu && menu.matches(':popover-open');
   document.addEventListener('DOMContentLoaded', () => {
     apply();
     document.addEventListener('click', event => {
@@ -93,11 +96,11 @@
         event.preventDefault(); items[(next + items.length) % items.length].focus();
       });
     });
-    addEventListener('resize', () => document.querySelectorAll('.menu[popover]').forEach(menu => { if (menu.matches(':popover-open') && menu.trigger) place(menu, menu.trigger); }));
+    addEventListener('resize', () => document.querySelectorAll('.menu[popover]').forEach(menu => { if (isOpen(menu) && menu.trigger) place(menu, menu.trigger); }));
     // A scroll closes an open menu, as native menus do, so it never drifts away from its trigger (fixed, it would stay put
     // while the trigger scrolls; re-placed, it would flip above and below as the trigger leaves the screen). Capture
     // catches scrolls of any scrolling box, not only the page; a scroll inside the menu itself leaves it open.
-    addEventListener('scroll', event => document.querySelectorAll('.menu[popover]').forEach(menu => { if (menu.matches(':popover-open') && !menu.contains(event.target)) menu.hidePopover(); }), {passive: true, capture: true});
+    addEventListener('scroll', event => document.querySelectorAll('.menu[popover]').forEach(menu => { if (isOpen(menu) && !menu.contains(event.target)) menu.hidePopover(); }), {passive: true, capture: true});
     document.querySelectorAll('[data-theme-choice]').forEach(button => button.addEventListener('click', () => {
       choice = button.dataset.themeChoice;
       try { if (choice === 'system') localStorage.removeItem(KEY); else localStorage.setItem(KEY, choice); } catch {}

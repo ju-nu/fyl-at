@@ -463,6 +463,7 @@ describe('/d/ for encrypted transfers (docs/E2EE.md §9.5, §12.2)', () => {
       expect(policy).not.toMatch(/cdn-cgi|unsafe|\*/);
       expect(policy).toContain("default-src 'self'; ");
       expect(policy).toContain("frame-ancestors 'self'; form-action 'self'");
+      expect(response.headers.get('Cross-Origin-Opener-Policy'), path).toBe('same-origin-allow-popups');
     }
   });
 
@@ -481,6 +482,7 @@ describe('/d/ for encrypted transfers (docs/E2EE.md §9.5, §12.2)', () => {
       const policy = response.headers.get('Content-Security-Policy') || '', template = await response.text();
       const scripts = [...template.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match => new URL(match[1], 'https://fyl.at' + path).href);
       expect([path, response.status, head.headers.get('Content-Security-Policy'), response.headers.get('ETag')]).toEqual([path, 200, policy, null]);
+      expect(response.headers.get('Cross-Origin-Opener-Policy'), path).toBe('same-origin-allow-popups');
       expect(directive(policy, 'script-src'), path).toEqual([...scripts, 'https://fyl.at/e2ee/', 'https://fyl.at/vendor/', ...path === '/report' ? ['https://challenges.cloudflare.com'] : []]);
       expect(directive(policy, 'worker-src'), path).toEqual(['https://fyl.at/md5-worker.js', 'https://fyl.at/e2ee/', 'https://fyl.at/vendor/']);
       expect(directive(policy, 'frame-src'), path).toEqual(path === '/report' ? ['https://challenges.cloudflare.com'] : []);

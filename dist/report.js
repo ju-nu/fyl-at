@@ -103,6 +103,14 @@
   // "Report this file" on a download page passes its link; only fyl.at download links are taken.
   const given = new URLSearchParams(location.search).get('link');
   if (given && linkId(given, host)) $('report-link').value = withoutKey(given);
+  // The address then drops it, before Turnstile's script loads below: that script tells Cloudflare the page's address,
+  // and a download link opens the file for whoever has it.
+  if (given !== null) history.replaceState(null, '', location.pathname);
+  // So the language menu hands the link in the field on to the page it opens.
+  document.addEventListener('click', event => {
+    const item = event.target.closest?.('a[data-lang]'), link = $('report-link').value;
+    if (item) item.search = linkId(link, host) ? '?' + new URLSearchParams({link: withoutKey(link)}) : '';
+  });
   // A pasted encrypted link loses its key as soon as the field is left.
   $('report-link').addEventListener('change', () => { if (linkId($('report-link').value, host)) $('report-link').value = withoutKey($('report-link').value); });
   // Above the submit button, only with a site key. Its own failure shows under it; the button always stays usable.
@@ -172,8 +180,8 @@
     finally { sending = false; $('report-submit').disabled = false; $('report-submit').querySelector('span').textContent = text('report.send'); }
   });
   $('copy-case').addEventListener('click', async () => {
-    const text = $('case-id').textContent;
-    try { await navigator.clipboard.writeText(text); } catch { getSelection().selectAllChildren($('case-id')); return; }
+    const caseNumber = $('case-id').textContent;
+    try { await navigator.clipboard.writeText(caseNumber); } catch { getSelection().selectAllChildren($('case-id')); return; }
     $('live-status').textContent = text('report.caseCopied');
     const swaps = [...$('copy-case').querySelectorAll('.swap')], show = second => swaps.forEach(swap => { swap.children[0].toggleAttribute('data-off', second); swap.children[1].toggleAttribute('data-off', !second); });
     show(true); setTimeout(() => show(false), 2000);

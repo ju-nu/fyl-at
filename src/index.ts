@@ -1054,7 +1054,7 @@ async function adminSite(request: Request, env: Env, path: string) {
  * when the server checks it. `e2ee`: whether the upload page offers encryption (new encrypted uploads are taken;
  * docs/E2EE.md §12.2). */
 function configScript(env: Env) {
-  const guard = turnstile(env), config = { maxFileBytes: Number(env.MAX_FILE_BYTES), e2ee: e2eeEnabled(env), ...guard.on ? { turnstileSiteKey: guard.siteKey } : {} };
+  const guard = turnstile(env), config = { maxFileBytes: Number(env.MAX_FILE_BYTES), e2ee: e2eeEnabled(env), now: Date.now(), ...guard.on ? { turnstileSiteKey: guard.siteKey } : {} };
   return new Response(`window.FYL_CONFIG=${JSON.stringify(config)};`,
     { headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 }

@@ -237,6 +237,36 @@ describe('recent uploads and passwords in this browser', () => {
   });
 });
 
+describe('the clock and the announcements of the upload page', () => {
+  it('counts a link\'s time on the server clock, right after the upload and after a reload, however wrong this device\'s clock is', async () => {
+    for (const skew of [2 * HOUR, -2 * HOUR]) {
+      const server = NOW - skew;
+      local.items.clear(); config = { maxFileBytes: 53687091200, now: server };
+      let page = await openApp();
+      await choose(page, file());
+      api.upload.mockImplementationOnce(started(() => ({ ...receipt(), createdAt: server, expiresAt: server + HOUR, minutes: 60 })));
+      void page.el('create-button').fire('click');
+      await until(() => expect(page.el('receipt-view').innerHTML).toContain('data-action="copy-private"'), 100);
+      expect(page.text('mt-main')).toMatch(/^(1 h|59 min) left$/);
+      // The next load asks /config.js again, and the time goes on.
+      config = { maxFileBytes: 53687091200, now: Date.now() - skew };
+      page = await openApp();
+      expect(local.json('fyl-recent')).toMatchObject([{ id: U, state: 'ready' }]);
+      expect(page.el('recent-list').innerHTML).toMatch(/data-countdown="[^"]+">(1 h|59 min) left/);
+    }
+  });
+
+  it('announces inside the CLI dialog while it is open: the page behind it is inert', async () => {
+    navigatorExtras = { clipboard: { writeText: vi.fn(async () => {}) } };
+    const page = await openApp();
+    await page.el('copy-install').fire('click', { currentTarget: page.el('copy-install') });
+    expect([page.text('live-status'), page.text('cli-status')]).toEqual(['Install command copied.', '']);
+    page.el('live-status').textContent = ''; page.el('cli-dialog').open = true;
+    await page.el('copy-upload-command').fire('click', { currentTarget: page.el('copy-upload-command') });
+    expect([page.text('live-status'), page.text('cli-status')]).toEqual(['', 'Upload command copied.']);
+  });
+});
+
 describe('interrupted uploads across tabs and reloads', () => {
   it('keeps an interrupted upload for a resume after a reload, and drops it only once the receipt is stored', async () => {
     await interrupt();
@@ -763,6 +793,24 @@ describe('folders', () => {
     expect(api.crcPass.mock.calls.at(-1)?.[0].map(found => (found as File).name)).toEqual(['a.txt', 'b.txt']);
     await drop([{ kind: 'file', webkitGetAsEntry: () => entry }, { kind: 'file', webkitGetAsEntry: () => file('c.txt', 'c') }]);
     expect(page.text('file-error')).toBe('Choose one file at a time. Put multiple files in an archive first.');
+  });
+
+  it('opens the file picker directly, and shows the toast by a class, where the browser has no popovers', async () => {
+    store(record(R));
+    const page = await open('https://fyl.at/', (doc: Doc) => {
+      const create = doc.createElement.bind(doc), { classList, dataset } = new El();
+      doc.createElement = () => Object.assign(create(), { webkitdirectory: false });
+      doc.documentElement = { classList, dataset } as El;
+      // @ts-expect-error: browser scripts without type declarations.
+    }, () => import('../dist/i18n.js').then(() => import('../dist/zip.js')).then(() => import('../dist/app.js')));
+    expect([page.doc.documentElement.classList.contains('no-folders'), page.el('pick-file').getAttribute('popovertarget'), page.button()]).toEqual([true, null, 'Choose a file first']);
+    await page.el('pick-file').fire('click');
+    expect(page.el('file-input').clicks).toBe(1);
+    expect(page.el('toast').classList.contains('open')).toBe(false);
+    await page.doc.fire('click', { target: page.find('recent-list', 'data-forget', R) });
+    expect([page.text('toast-text'), page.el('toast').classList.contains('open')]).toEqual(['Forgot report.pdf on this device.', true]);
+    await page.el('toast-action').fire('click');
+    expect(page.el('toast').classList.contains('open')).toBe(false);
   });
 
   it('where the browser can pick folders, several files are pointed to a folder, and a folder input that lists plain files says so', async () => {
@@ -1468,6 +1516,41 @@ describe('report form on its page', () => {
     expect([page.el('report-alert').getAttribute('role'), page.text('report-alert-text')]).toEqual([null, 'Check the 4 marked fields.']);
     await page.el('report-form').fire('submit');
     expect(page.el('report-alert').getAttribute('role')).toBe('alert');
+  });
+
+  it('takes the link from its address and drops it there before Turnstile\'s script loads, and the language menu hands it on', async () => {
+    config = { turnstileSiteKey: 'site-key' };
+    const link = `${D_LINK}#${'k'.repeat(43)}`;
+    let atScript = '';
+    vi.stubGlobal('scrollTo', () => {});
+    const page = await open(`https://report.fyl.at/en/?link=${encodeURIComponent(link)}`, doc => {
+      Object.assign(doc.getElementById('report-form'), { elements: { category: Object.assign([new El()], { value: 'malware' }) } });
+      const create = doc.createElement.bind(doc);
+      doc.createElement = () => { atScript = (globalThis as unknown as { location: URL }).location.href; return create(); };
+    // @ts-expect-error: browser scripts without type declarations.
+    }, () => import('../dist/i18n.js').then(() => import('../dist/report.js')));
+    expect(page.doc.created.map(element => element.src)).toEqual(['https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit']);
+    expect([atScript, page.location().href]).toEqual(['https://report.fyl.at/en/', 'https://report.fyl.at/en/']);
+    expect(page.el('report-link').value).toBe(D_LINK);
+    const item = Object.assign(new El(), { search: '' });
+    item.closest = () => item;
+    await page.doc.fire('click', { target: item });
+    expect(item.search).toBe('?' + new URLSearchParams({ link: D_LINK }));
+    page.el('report-link').value = 'not a link';
+    await page.doc.fire('click', { target: item });
+    expect(item.search).toBe('');
+  });
+
+  it('confirms the copied case number, aloud and with a tick', async () => {
+    const writeText = vi.fn(async () => {});
+    navigatorExtras = { clipboard: { writeText } };
+    const page = await openReport(), swap = Object.assign(new El(), { children: [new El(), new El()] });
+    await send(page, () => Response.json({ case: 'R-0123456789', received: NOW }, { status: 201 }));
+    page.el('copy-case').querySelectorAll = () => [swap];
+    await page.el('copy-case').fire('click');
+    expect(writeText).toHaveBeenCalledWith('R-0123456789');
+    expect(page.text('live-status')).toBe('Case number copied.');
+    expect(swap.children.map(half => half.attributes.has('data-off'))).toEqual([true, false]);
   });
 
   it('counts the details against the maximum only, with the minimum as its own line that ticks once it is reached', async () => {

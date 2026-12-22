@@ -24,6 +24,16 @@
   new as well.
 - **File links in chats:** a link to a file shows a picture with the file's type, not only text. Links with a password or
   encryption show a lock and still tell neither name nor type; an image still shows itself.
+- **Reports:** the report form no longer leaves the reported link in its address, where Cloudflare's Turnstile script
+  read it. Switching the language keeps the link in the form, and copying the case number is confirmed again.
+- **Device clocks:** the upload page counts on the server's clock. With a clock that ran ahead, a fresh link showed as
+  expired and was hidden.
+- **Older browsers:** without the Popover API (Chrome before 114, Firefox before 125, Safari before 17) a click on the
+  drop zone opens the file picker; it did nothing.
+- **Dialogs:** the page behind an open dialog no longer scrolls (not in every Firefox yet), and screen readers hear that
+  a command in the CLI dialog was copied.
+- **Opened tabs:** a site that opened fyl.at in a new tab can't swap that tab for another page any more
+  (`Cross-Origin-Opener-Policy`).
 - **Dashboard:** the admin page in the same design, with panels instead of separate cards; the bar of the hour or day
   still running is hollow. Every figure is where it was.
 - **License:** the names and logos of fyl.at and YUTT are not covered by the AGPL license grant
